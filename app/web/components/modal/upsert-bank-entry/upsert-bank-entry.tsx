@@ -38,6 +38,7 @@ import {
   UpdateCashBookDto,
 } from "@/app/web/dto/cash-book.dto";
 import useCustomers from "@/app/web/hook/customer";
+import useFinancialCategories from "@/app/web/hook/financialCategory";
 
 export type UpsertFinancialEntryModalProps = {
   onClose: () => void;
@@ -101,17 +102,17 @@ export function UpsertFinancialEntryModal({
   onUpdate,
   onRegister,
 }: UpsertFinancialEntryModalProps): JSX.Element {
+  const [showCalendar, setShowCalendar] = useState(false);
+
   const [optionsFinancialEntry, setOptionsFinancialEntry] = useState<
     SelectComboboxFinancialFlowTypeProps[]
   >([]);
-
   const [selectedFinancialEntry, setSelectedFinancialEntry] =
     useState<SelectComboboxFinancialFlowTypeProps | undefined>();
 
   const [optionsCustomer, setOptionsCustomer] = useState<
     SelectComboboxCustomerTypeProps[]
   >([]);
-
   const [selectedCustomer, setSelectedCustomer] =
     useState<SelectComboboxCustomerTypeProps | undefined>();
 
@@ -121,9 +122,8 @@ export function UpsertFinancialEntryModal({
   const [agencyOptions, setAgencyOptions] = useState<SelectOption[]>([]);
   const [selectAgencyOption, setSelectAgencyOption] = useState<SelectOption>();
 
-  const [showCalendar, setShowCalendar] = useState(false);
-
   const { customers } = useCustomers();
+  const { financialCategories } = useFinancialCategories();
 
   const [financialEntry, setFinancialEntry] =
     useState<FinancialEntryForm>(() => {
@@ -202,11 +202,6 @@ export function UpsertFinancialEntryModal({
 
   const handleGetFinancialCategoryList = useCallback(
     async (): Promise<void> => {
-      const { financialCategories } =
-        await financialCategoryService.findAll({
-          all: true,
-          where: { accountType },
-        });
 
       const categories: SelectComboboxFinancialFlowTypeProps[] =
         financialCategories.map((item) => ({

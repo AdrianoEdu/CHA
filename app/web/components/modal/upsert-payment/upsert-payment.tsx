@@ -18,6 +18,7 @@ import { UsersIcon } from "@/app/web/icons";
 import Button, { ButtonStatusEnum } from "../../button/button";
 import ComboBoxIcon, { ComboBoxIconOption } from "../../ComboboxIcon/ComboboxIcon";
 import useCustomers from "@/app/web/hook/customer";
+import useFinancialCategories from "@/app/web/hook/financialCategory";
 
 type SelectOption = {
   id: string;
@@ -86,6 +87,7 @@ export default function UpsertPaymentModal({
   >([]);
 
   const { customers } = useCustomers();
+  const { financialCategories } = useFinancialCategories();
 
   const [paymentList, setPaymentList] = useState<UpdatePaymentDto>({
     id: data?.id ?? "",
@@ -102,12 +104,6 @@ export default function UpsertPaymentModal({
 
   useEffect(() => {
     const handleGetFinancialCategory = async (): Promise<void> => {
-      const { financialCategories } =
-        await financialCategoryService.findAll({
-          orderBy: { name: "asc" },
-          where: { financialFlowType: FinancialFlowType.OUT },
-        });
-
       setOptionsFinancialCategory(
         financialCategories.map((item) => ({
           id: item.id,

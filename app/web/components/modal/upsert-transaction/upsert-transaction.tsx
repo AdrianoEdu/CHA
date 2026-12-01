@@ -21,6 +21,8 @@ import { customerService } from "@/app/web/services/customerService/customerServ
 import { GetCustomerDto } from "@/app/web/dto/customer.dto";
 import CheckBox from "../../checkbox/checkbox";
 import { TransactionStatus } from "@/app/web/constants/enum";
+import useCustomers from "@/app/web/hook/customer";
+import useFinancialCategories from "@/app/web/hook/financialCategory";
 
 interface CheckUsageModalProps {
   onClose: () => void;
@@ -102,6 +104,9 @@ export function UpsertTransaction({
     SelectOption | undefined
   >(undefined);
 
+  const { customers } = useCustomers();
+  const { financialCategories } = useFinancialCategories();
+
   useEffect(() => {
     let isMounted = true;
 
@@ -109,14 +114,6 @@ export function UpsertTransaction({
       setLoading(true);
 
       try {
-        const [
-          { financialCategories },
-          { customers },
-        ] = await Promise.all([
-          financialCategoryService.findAll({ all: true }),
-          customerService.findAll({ all: true }),
-        ]);
-
         if (!isMounted) return;
 
         const categories = mapperFinancialCategory(financialCategories);

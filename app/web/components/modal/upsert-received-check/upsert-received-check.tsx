@@ -1,5 +1,5 @@
 
- // Copyright (c) 2026-04-11
+// Copyright (c) 2026-04-11
 // Contabilidade H. Alvarenga LTDA
 // Developed by Adriano Trentin Jr.
 // All rights reserved.
@@ -17,6 +17,7 @@ import {
 import { bankService } from "@/app/web/services/bankService/bankService";
 import { customerService } from "@/app/web/services/customerService/customerService";
 import ComboBox from "../../combobox/combobox";
+import useCustomers from "@/app/web/hook/customer";
 
 interface ReceivedCheckModalProps {
   data?: UpdateReceivedCheckDTO;
@@ -95,11 +96,9 @@ export default function UpsertReceivedCheckModal({
     goodForAt: data?.goodForAt ?? new Date(),
   });
 
-  const handleGetAllCustomers = useCallback(async (): Promise<void> => {
-    const { customers } = await customerService.findAll({
-      orderBy: { name: "asc" },
-    });
+  const { customers } = useCustomers();
 
+  const handleGetAllCustomers = useCallback(async (): Promise<void> => {
     const optionsCustomers = customers.map(({ id, name }) => ({
       id,
       name,
@@ -146,9 +145,9 @@ export default function UpsertReceivedCheckModal({
 
     setSelectedAgency(
       selectedAgency ??
-        (data?.agency
-          ? { id: data.agency, name: data.agency }
-          : undefined),
+      (data?.agency
+        ? { id: data.agency, name: data.agency }
+        : undefined),
     );
   }, [data?.agency, data?.bankId]);
 
@@ -297,9 +296,8 @@ export default function UpsertReceivedCheckModal({
 
   return (
     <div
-      className={`flex flex-col p-6 space-y-2 gap-4 ${
-        showCalendar ? "min-h-175" : ""
-      }`}
+      className={`flex flex-col p-6 space-y-2 gap-4 ${showCalendar ? "min-h-175" : ""
+        }`}
     >
       <h2 className="text-lg font-semibold">
         {isEdit ? "Atualizar cheque recebido" : "Registrar cheque recebido"}

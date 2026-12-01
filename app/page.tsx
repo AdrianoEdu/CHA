@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useAuth } from "./web/providers/AuthProvider";
 import useCustomers from "./web/hook/customer";
+import useFinancialCategories from "./web/hook/financialCategory";
 
 export default function Main() {
   const router = useRouter();
@@ -16,6 +17,7 @@ export default function Main() {
 
   //Hook
   const { refetchCustomers } = useCustomers();
+  const { refetchFinancialCategories } = useFinancialCategories();
   //
 
   useEffect(() => {
@@ -31,6 +33,7 @@ export default function Main() {
   const handleGetUseHooksApp = async (): Promise<void> => {
     await Promise.all([
       refetchCustomers(),
+      refetchFinancialCategories(),
     ]);
   }
 
