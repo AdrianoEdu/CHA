@@ -204,11 +204,13 @@ export function UpsertFinancialEntryModal({
     async (): Promise<void> => {
 
       const categories: SelectComboboxFinancialFlowTypeProps[] =
-        financialCategories.map((item) => ({
-          id: item.id,
-          label: item.name,
-          value: item.financialFlowType,
-        }));
+        financialCategories
+          .filter((item) => item.accountType === accountType)
+          .map((item) => ({
+            id: item.id,
+            label: item.name,
+            value: item.financialFlowType,
+          }));
 
       setOptionsFinancialEntry(categories);
 

@@ -9,9 +9,6 @@
 import { ChangeEvent, JSX, useEffect, useState } from "react";
 import { FinancialFlowType, RecipientTypeEnum } from "@/app/web/constants/enum";
 import { CreatePaymentDto, UpdatePaymentDto } from "@/app/web/dto/payment";
-import { customerService } from "@/app/web/services/customerService/customerService";
-import { employeeService } from "@/app/web/services/employeeService/employeeService";
-import { financialCategoryService } from "@/app/web/services/financialCategoryService/financialCategoryService";
 import Input, { InputType } from "../../input/input";
 import ComboBox from "../../combobox/combobox";
 import { UsersIcon } from "@/app/web/icons";
@@ -19,6 +16,7 @@ import Button, { ButtonStatusEnum } from "../../button/button";
 import ComboBoxIcon, { ComboBoxIconOption } from "../../ComboboxIcon/ComboboxIcon";
 import useCustomers from "@/app/web/hook/customer";
 import useFinancialCategories from "@/app/web/hook/financialCategory";
+import useEmployees from "@/app/web/hook/employee";
 
 type SelectOption = {
   id: string;
@@ -87,6 +85,7 @@ export default function UpsertPaymentModal({
   >([]);
 
   const { customers } = useCustomers();
+  const { employees } = useEmployees();
   const { financialCategories } = useFinancialCategories();
 
   const [paymentList, setPaymentList] = useState<UpdatePaymentDto>({
@@ -105,10 +104,12 @@ export default function UpsertPaymentModal({
   useEffect(() => {
     const handleGetFinancialCategory = async (): Promise<void> => {
       setOptionsFinancialCategory(
-        financialCategories.map((item) => ({
-          id: item.id,
-          name: item.name,
-        })),
+        financialCategories
+          .filter((item) => item.financialFlowType === FinancialFlowType.OUT)
+          .map((item) => ({
+            id: item.id,
+            name: item.name,
+          })),
       );
     };
 
@@ -123,14 +124,10 @@ export default function UpsertPaymentModal({
 
       try {
         if (recipientType === RecipientTypeEnum.EMPLOYEE) {
-          const { employee } = await employeeService.findAll({
-            orderBy: { name: "asc" },
-          });
-
-          if (!isMounted) return;
+          if (!isMounted || optionEmployee.length) return;
 
           setOptionEmployee(
-            employee.map((item) => ({
+            employees.map((item) => ({
               id: item.id ?? "",
               name: item.name,
             })),
@@ -138,8 +135,7 @@ export default function UpsertPaymentModal({
         }
 
         if (recipientType === RecipientTypeEnum.CUSTOMER) {
-          if (!isMounted) return;
-          if (optionCustomer.length) return;
+          if (!isMounted || optionCustomer.length) return;
 
           setOptionCustomer(
             customers.map((item) => ({

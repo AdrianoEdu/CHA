@@ -28,9 +28,9 @@ import {
   type UpdateRecurringPaymentDto,
 } from "@/app/web/dto/recurring-payment";
 
-import { employeeService } from "@/app/web/services/employeeService/employeeService";
 import { CalendarIcon, UsersIcon } from "@/app/web/icons";
 import { i18n } from "@/app/web/constants/i18n";
+import useEmployees from "@/app/web/hook/employee";
 
 interface RecurringPaymentModalProps {
   employeeId?: string;
@@ -121,15 +121,17 @@ export default function UpsertRecurringPaymentModal({
       data?.dueDateType ?? RecurringPaymentDateType.FIXED_DAY,
   }));
 
-  const [employees, setEmployees] = useState<SelectOption[]>([]);
-  const [loadingEmployees, setLoadingEmployees] = useState(false);
-  const [employeeLoadError, setEmployeeLoadError] = useState("");
   const [formError, setFormError] = useState("");
+  const [employeeLoadError, setEmployeeLoadError] = useState("");
+  const [loadingEmployees, setLoadingEmployees] = useState(false);
+  const [employeeOptions, setEmployeeOptions] = useState<SelectOption[]>([]);
+
+  const { employees } = useEmployees();
 
   const isFixedDay =
     formData.dueDateType === RecurringPaymentDateType.FIXED_DAY;
 
-  const selectedEmployee = employees.find(
+  const selectedEmployee = employeeOptions.find(
     (employee) => employee.id === formData.employeeId,
   );
 
@@ -156,18 +158,12 @@ export default function UpsertRecurringPaymentModal({
     setEmployeeLoadError("");
 
     try {
-      const response = await employeeService.findAll({
-        orderBy: {
-          name: "asc",
-        },
-      });
-
-      const options: SelectOption[] = response.employee.map((employee) => ({
+      const options: SelectOption[] = employees.map((employee) => ({
         id: employee.id ?? "",
         name: employee.name,
       }));
 
-      setEmployees(options);
+      setEmployeeOptions(options);
     } catch {
       setEmployeeLoadError(
         "Não foi possível carregar os funcionários. Tente novamente.",
@@ -371,7 +367,7 @@ export default function UpsertRecurringPaymentModal({
             <ComboBox
               valueKey="id"
               labelKey="name"
-              options={employees}
+              options={employeeOptions}
               selected={selectedEmployee}
               name="Selecione o funcionário"
               onSelectOption={handleEmployeeChange}

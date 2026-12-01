@@ -10,6 +10,7 @@ import { useEffect } from "react";
 import { useAuth } from "./web/providers/AuthProvider";
 import useCustomers from "./web/hook/customer";
 import useFinancialCategories from "./web/hook/financialCategory";
+import useEmployees from "./web/hook/employee";
 
 export default function Main() {
   const router = useRouter();
@@ -17,6 +18,7 @@ export default function Main() {
 
   //Hook
   const { refetchCustomers } = useCustomers();
+  const { refetchEmployees } = useEmployees();
   const { refetchFinancialCategories } = useFinancialCategories();
   //
 
@@ -33,6 +35,7 @@ export default function Main() {
   const handleGetUseHooksApp = async (): Promise<void> => {
     await Promise.all([
       refetchCustomers(),
+      refetchEmployees(),
       refetchFinancialCategories(),
     ]);
   }
