@@ -37,6 +37,7 @@ import {
   CreateCashBookDto,
   UpdateCashBookDto,
 } from "@/app/web/dto/cash-book.dto";
+import useCustomers from "@/app/web/hook/customer";
 
 export type UpsertFinancialEntryModalProps = {
   onClose: () => void;
@@ -122,6 +123,8 @@ export function UpsertFinancialEntryModal({
 
   const [showCalendar, setShowCalendar] = useState(false);
 
+  const { customers } = useCustomers();
+
   const [financialEntry, setFinancialEntry] =
     useState<FinancialEntryForm>(() => {
       if (!data) {
@@ -180,8 +183,6 @@ export function UpsertFinancialEntryModal({
 
   const handleGetCustomerList = useCallback(
     async (): Promise<void> => {
-      const { customers } = await customerService.findAll();
-
       const customersList: SelectComboboxCustomerTypeProps[] =
         customers.map((item) => ({
           id: item.id,

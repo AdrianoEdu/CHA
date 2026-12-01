@@ -11,6 +11,7 @@ import { SCREEN_I18N_ACCOUNT } from "./screen/AccountScreen";
 import { ENUM_I18N } from "./enum";
 import { SCREEN_I18N_BANK_SCREEN } from "./screen/BankScreen";
 import { SCREEN_I18N_CUSTOMER_SCREEN } from "./screen/CustomerScreen";
+import { REGEX_i18N } from "./Regex";
 
 export const PtBr = {
   Components: {
@@ -87,5 +88,6 @@ export const PtBr = {
     CustomerScreen: { ...SCREEN_I18N_CUSTOMER_SCREEN },
     FinancialCategory: { ...SCREEN_I18N_FINANCIAL_CATEGORY },
   },
-  ENUM_I18N: { ...ENUM_I18N, }
+  ENUM_I18N: { ...ENUM_I18N },
+  REGEX_i18N: { ...REGEX_i18N },
 };

@@ -14,7 +14,7 @@ import { i18n } from "../constants/i18n";
 interface AuthContextType {
   user: AuthDto;
   logout: () => Promise<void>;
-  isAuthenticated: () => Promise<void>;
+  isAuthenticated: () => Promise<boolean>;
   auth: (userName: string, password: string) => Promise<void>;
 }
 
@@ -64,7 +64,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const isAuthenticated = async (): Promise<void> => {
+  const isAuthenticated = async (): Promise<boolean> => {
     try {
       startLoading();
 
@@ -74,7 +74,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (!isLogged) {
         router.push(loginPath);
-        return;
+        return false;
       }
 
       setUser(result);
@@ -87,8 +87,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         router.push(homePath);
         toast.success("Usuário Autenticado");
       }
+
+      return true;
     } catch {
       router.push(loginPath);
+      return false
     } finally {
       stopLoading();
     }

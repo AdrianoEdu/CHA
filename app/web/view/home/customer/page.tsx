@@ -28,6 +28,7 @@ import { maskPhone } from "@/app/web/utils/customer/customer";
 import UpdateStatusEntityModal from "@/app/web/components/modal/update-status-entity/update-status-entity";
 import { EntityProp } from "@/app/web/constants/enum";
 import { i18n } from "@/app/web/constants/i18n";
+import useCustomers, { refetchCustomers } from "@/app/web/hook/customer";
 
 let countCustomers = 0;
 let oldCustomerList: GetCustomerDto[] = [];
@@ -46,6 +47,7 @@ export default function Customer() {
   const debounceRef = useRef<NodeJS.Timeout | null>(null);
 
   const { user } = useAuth();
+  const { customers } = useCustomers();
   const { closeModal, openModal } = useModal();
 
   const isAdmin = user?.role === UserRole.ADMIN;
@@ -100,6 +102,7 @@ export default function Customer() {
     }
     finally {
       await handleGetAllCustomers(currentPage);
+      await refetchCustomers();
       closeModal()
     }
   };
@@ -116,6 +119,7 @@ export default function Customer() {
     }
     finally {
       await handleGetAllCustomers(currentPage);
+      await refetchCustomers();
       closeModal()
     }
   };

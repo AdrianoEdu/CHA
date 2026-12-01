@@ -11,8 +11,10 @@ import { Footer } from "@/app/web/components/footer/footer";
 import { Header } from "@/app/web/components/header/header";
 import Input, { InputType } from "@/app/web/components/input/input";
 import { Toggle } from "@/app/web/components/toggle/toggle";
+import { i18n } from "@/app/web/constants/i18n";
 import { Regex } from "@/app/web/constants/regex";
 import { CreateCustomerDto } from "@/app/web/dto/customer.dto";
+import useCustomers from "@/app/web/hook/customer";
 import { customerService } from "@/app/web/services/customerService/customerService";
 import { validateCustomerForm } from "@/app/web/utils/customer/customer";
 import { validateIsNan } from "@/app/web/utils/validateParameters";
@@ -28,17 +30,19 @@ const defaultCustomer = {
   numberId: 0,
 };
 
-const labelCNPJ = "Informe o CNPJ";
-const labelCPF = "Informe o CPF";
+const { Table, label: labelKey, register, messages } = i18n["Pt-Br"].Screen.CustomerScreen;
+const { Generic } = i18n["Pt-Br"].Components.Modal;
 
 export default function RegisterCustomer(): JSX.Element {
   const [status, setStatus] = useState(true);
   const [disable, setDisable] = useState(false);
   const [customer, setCustomer] = useState<CreateCustomerDto>(defaultCustomer);
 
+  const { refetchCustomers } = useCustomers();
+
   const { inputType, label, regex, maxLength } = {
     maxLength: status ? 18 : 14,
-    label: status ? labelCNPJ : labelCPF,
+    label: status ? labelKey.CNPJ : labelKey.CPF,
     regex: status ? Regex.onlyCNPJ : Regex.onlyCPF,
     inputType: status ? InputType.Cnpj : InputType.CPF,
   };
@@ -48,10 +52,13 @@ export default function RegisterCustomer(): JSX.Element {
   const handleRegisterCustomer = async (): Promise<void> => {
     try {
       await customerService.create(customer);
-      toast.success("Cliente registrado com sucesso");
+      toast.success(messages.createSuccess);
       setCustomer(defaultCustomer);
     } catch (error) {
-      toast.error(`Houve um problema ao registrar o cliente: ${error}`);
+      toast.error(messages.createError);
+    }
+    finally {
+      await refetchCustomers();
     }
   };
 
@@ -68,24 +75,24 @@ export default function RegisterCustomer(): JSX.Element {
 
   return (
     <div>
-      <Header title="Novo cliente" />
+      <Header title={register.title} />
 
       <BodyPage>
         <Toggle
           value={status}
           onChange={handleSetStatus}
-          title={"Pessoal jurídica?"}
+          title={register.legalEntity}
         />
 
         <Input
           value={customer?.name}
-          label={"Nome do cliente:"}
+          label={labelKey.customerName}
           onChange={(e) => handleSetCustomer({ name: e.target.value })}
         />
 
         <Input
           maxLength={10}
-          label="Código do cliente"
+          label={labelKey.customerCode}
           value={customer?.numberId}
           onRegexError={handleIsRegexError}
           onChange={(e) =>
@@ -107,7 +114,7 @@ export default function RegisterCustomer(): JSX.Element {
         />
 
         <Input
-          label={"Inserir telefone"}
+          label={labelKey.phone}
           value={customer.phone}
           regex={Regex.onlyNumbers}
           inputType={InputType.Phone}
@@ -119,7 +126,7 @@ export default function RegisterCustomer(): JSX.Element {
         <Input
           value={customer.email}
           regex={Regex.onlyEmail}
-          label={"Inserir o email"}
+          label={labelKey.email}
           inputType={InputType.Email}
           onRegexError={handleIsRegexError}
           regexMessageError="Informe um e-mail válido."
@@ -135,7 +142,7 @@ export default function RegisterCustomer(): JSX.Element {
 
         <Footer>
           <Button
-            text="Registrar"
+            text={Generic.register}
             onClick={handleRegisterCustomer}
             disabled={disable || !formStatus}
           />

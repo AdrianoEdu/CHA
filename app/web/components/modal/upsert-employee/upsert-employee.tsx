@@ -134,6 +134,7 @@ export default function UspertEmployeeModal({
     if (isRegister) {
       if (onRegister) {
         await onRegister({
+
           name: employee.name ?? "",
           salary: employee.salary ?? 0,
           document: employee.document ?? "",

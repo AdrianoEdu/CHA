@@ -97,15 +97,7 @@ export const MODAL_I18N = {
       toggleLegalEntity: "Pessoa jurídica?",
       identification: "Informe a identificação do cliente",
     },
-    regex: {
-      error: {
-        identificationRegexOnlyNumbers:
-          "Por favor informar caracteres válidos (apenas números)",
-        phoneRegex: "Informe número válido.",
-        generic: "Por favor informar caracteres válidos",
-        email: 'Informe um e-mail válido'
-      },
-    },
+
   },
   UpdateStatusEntityModal: {
     employee: {

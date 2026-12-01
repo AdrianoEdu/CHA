@@ -26,7 +26,8 @@ type RegisterCustomerProps = {
 };
 
 const { cancel, register, update } = i18n["Pt-Br"].Components.Modal.Generic;
-const { fields, regex: regexKey } = i18n["Pt-Br"].Components.Modal.UpsertCustomer;
+const { fields } = i18n["Pt-Br"].Components.Modal.UpsertCustomer;
+const { email, generic, identificationRegexOnlyNumbers, phoneRegex } = i18n["Pt-Br"].REGEX_i18N;
 
 export default function UpsertCustomerModal({
   data,
@@ -107,9 +108,7 @@ export default function UpsertCustomerModal({
         regex={Regex.onlyNumbers}
         onRegexError={handleIsRegexError}
         name={fields.identification}
-        regexMessageError={
-          regexKey.error.identificationRegexOnlyNumbers
-        }
+        regexMessageError={identificationRegexOnlyNumbers}
         onChange={(e) =>
           handleSetCustomer({ numberId: validateIsNan(Number(e.target.value)) })
         }
@@ -130,7 +129,7 @@ export default function UpsertCustomerModal({
         value={customer.code}
         inputType={inputType}
         onRegexError={handleIsRegexError}
-        regexMessageError={regexKey.error.generic}
+        regexMessageError={generic}
         onChange={(e) => handleSetCustomer({ code: e.target.value })}
       />
 
@@ -140,7 +139,7 @@ export default function UpsertCustomerModal({
         regex={Regex.onlyNumbers}
         inputType={InputType.Phone}
         onRegexError={handleIsRegexError}
-        regexMessageError={regexKey.error.phoneRegex}
+        regexMessageError={phoneRegex}
         onValueChange={(value: any) => handleSetCustomer({ phone: value })}
       />
 
@@ -149,7 +148,7 @@ export default function UpsertCustomerModal({
         value={customer.email}
         regex={Regex.onlyEmail}
         inputType={InputType.Email}
-        regexMessageError={regexKey.error.email}
+        regexMessageError={email}
         onRegexError={handleIsRegexError}
         onValueChange={(value: any) => handleSetCustomer({ email: value })}
       />

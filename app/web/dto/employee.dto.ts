@@ -26,7 +26,6 @@ export interface EmployeePoistionDto {
 export interface CreateEmployeeDto {
   name: string;
   salary: number;
-  salaty: number;
   document: string;
   dateOfBirth: Date;
   isActive?: boolean;

@@ -8,14 +8,32 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useAuth } from "./web/providers/AuthProvider";
+import useCustomers from "./web/hook/customer";
 
 export default function Main() {
   const router = useRouter();
   const { isAuthenticated } = useAuth();
 
+  //Hook
+  const { refetchCustomers } = useCustomers();
+  //
+
   useEffect(() => {
-    isAuthenticated();
+    handleIsAuthenticated()
   }, [router]);
 
-  return null;
+  const handleIsAuthenticated = async (): Promise<void> => {
+    if (await isAuthenticated()) {
+      await handleGetUseHooksApp();
+    }
+  }
+
+  const handleGetUseHooksApp = async (): Promise<void> => {
+    await Promise.all([
+      refetchCustomers(),
+    ]);
+  }
+
+  return <></>;
 }
+

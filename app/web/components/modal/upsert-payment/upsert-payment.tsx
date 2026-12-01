@@ -1,5 +1,5 @@
 
- // Copyright (c) 2026-10-17
+// Copyright (c) 2026-10-17
 // Contabilidade H. Alvarenga LTDA
 // Developed by Adriano Trentin Jr.
 // All rights reserved.
@@ -17,6 +17,7 @@ import ComboBox from "../../combobox/combobox";
 import { UsersIcon } from "@/app/web/icons";
 import Button, { ButtonStatusEnum } from "../../button/button";
 import ComboBoxIcon, { ComboBoxIconOption } from "../../ComboboxIcon/ComboboxIcon";
+import useCustomers from "@/app/web/hook/customer";
 
 type SelectOption = {
   id: string;
@@ -84,6 +85,8 @@ export default function UpsertPaymentModal({
     SelectOption[]
   >([]);
 
+  const { customers } = useCustomers();
+
   const [paymentList, setPaymentList] = useState<UpdatePaymentDto>({
     id: data?.id ?? "",
     name: data?.name ?? "",
@@ -139,11 +142,8 @@ export default function UpsertPaymentModal({
         }
 
         if (recipientType === RecipientTypeEnum.CUSTOMER) {
-          const { customers } = await customerService.findAll({
-            orderBy: { name: "asc" },
-          });
-
           if (!isMounted) return;
+          if (optionCustomer.length) return;
 
           setOptionCustomer(
             customers.map((item) => ({
@@ -255,9 +255,8 @@ export default function UpsertPaymentModal({
 
   return (
     <div
-      className={`flex flex-col p-6 space-y-2 gap-4 ${
-        showCalendar ? "min-h-175" : ""
-      }`}
+      className={`flex flex-col p-6 space-y-2 gap-4 ${showCalendar ? "min-h-175" : ""
+        }`}
     >
       <h2 className="text-lg font-semibold">
         {isEdit ? "Atualizar pagamento" : "Registrar pagamento"}
