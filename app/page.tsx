@@ -11,12 +11,14 @@ import { useAuth } from "./web/providers/AuthProvider";
 import useCustomers from "./web/hook/customer";
 import useFinancialCategories from "./web/hook/financialCategory";
 import useEmployees from "./web/hook/employee";
+import useBanks from "./web/hook/bank";
 
 export default function Main() {
   const router = useRouter();
   const { isAuthenticated } = useAuth();
 
   //Hook
+  const { refetchBanks } = useBanks();
   const { refetchCustomers } = useCustomers();
   const { refetchEmployees } = useEmployees();
   const { refetchFinancialCategories } = useFinancialCategories();
@@ -34,6 +36,7 @@ export default function Main() {
 
   const handleGetUseHooksApp = async (): Promise<void> => {
     await Promise.all([
+      refetchBanks(),
       refetchCustomers(),
       refetchEmployees(),
       refetchFinancialCategories(),

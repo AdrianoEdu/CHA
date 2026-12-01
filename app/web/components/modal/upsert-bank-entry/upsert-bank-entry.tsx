@@ -39,6 +39,7 @@ import {
 } from "@/app/web/dto/cash-book.dto";
 import useCustomers from "@/app/web/hook/customer";
 import useFinancialCategories from "@/app/web/hook/financialCategory";
+import useBanks from "@/app/web/hook/bank";
 
 export type UpsertFinancialEntryModalProps = {
   onClose: () => void;
@@ -122,6 +123,7 @@ export function UpsertFinancialEntryModal({
   const [agencyOptions, setAgencyOptions] = useState<SelectOption[]>([]);
   const [selectAgencyOption, setSelectAgencyOption] = useState<SelectOption>();
 
+  const { banks } = useBanks();
   const { customers } = useCustomers();
   const { financialCategories } = useFinancialCategories();
 
@@ -168,10 +170,6 @@ export function UpsertFinancialEntryModal({
     selectedFinancialEntry?.label === "Pagamento com cheque de terceiro";
 
   const handleGetAllBanks = useCallback(async (): Promise<void> => {
-    const { banks } = await bankService.findAll({
-      orderBy: { name: "asc" },
-    });
-
     setBankOptions(
       banks.map(({ id, name, agencies }) => ({
         id,

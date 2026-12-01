@@ -18,6 +18,7 @@ import { bankService } from "@/app/web/services/bankService/bankService";
 import { customerService } from "@/app/web/services/customerService/customerService";
 import ComboBox from "../../combobox/combobox";
 import useCustomers from "@/app/web/hook/customer";
+import useBanks from "@/app/web/hook/bank";
 
 interface ReceivedCheckModalProps {
   data?: UpdateReceivedCheckDTO;
@@ -96,6 +97,7 @@ export default function UpsertReceivedCheckModal({
     goodForAt: data?.goodForAt ?? new Date(),
   });
 
+  const { banks } = useBanks();
   const { customers } = useCustomers();
 
   const handleGetAllCustomers = useCallback(async (): Promise<void> => {
@@ -114,10 +116,6 @@ export default function UpsertReceivedCheckModal({
   }, [data?.customerId]);
 
   const handleGetAllBanks = useCallback(async (): Promise<void> => {
-    const { banks } = await bankService.findAll({
-      orderBy: { name: "asc" },
-    });
-
     const optionsBanks = banks.map(({ id, name, agencies }) => ({
       id,
       name,
