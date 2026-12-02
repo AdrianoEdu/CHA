@@ -5,8 +5,8 @@
 
 export interface EmployeeAdvanceDto {
   amount: number;
-  reasonId: string;
   employeeId: string;
+  financialCategoryId: string;
 }
 
 export interface GetEmployeeAdvanceDto extends EmployeeAdvanceDto {
@@ -17,7 +17,7 @@ export interface GetEmployeeAdvanceDto extends EmployeeAdvanceDto {
 
 export interface CreateEmployeeAdvanceDto extends GetEmployeeAdvanceDto {
   employeeId: string;
-  reasonId: string;
+  financialCategoryId: string;
 }
 
 export interface GetEmployeeAdvanceDtoParams {

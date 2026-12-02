@@ -8,8 +8,8 @@ import { PaginationDto } from "./pagination.dto";
 
 export interface CreateEmployeeAdvanceDto {
   amount: number;
-  reasonId: string;
   employeeId: string;
+  financialCategoryid: string;
 }
 
 export interface GetAllEmployeeAdvanceDto {
@@ -22,13 +22,13 @@ export interface GetAllEmployeeAdvanceDto {
 export interface UpdateEmployeeAdvanveDto {
   id: string;
   amount?: number;
-  reasonId?: string;
   employeeId?: string;
   reasonName?: string;
+  financialCategoryid: string;
 }
 
 export interface SendEmployeeAdvanceDto
-  extends ActionDto, GetAllEmployeeAdvanceDto {}
+  extends ActionDto, GetAllEmployeeAdvanceDto { }
 
 export type EmployeeAdvanceWhere = Partial<GetAllEmployeeAdvanceDto>;
 

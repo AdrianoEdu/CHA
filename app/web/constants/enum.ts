@@ -45,6 +45,7 @@ export enum TransactionStatus {
 export enum AccountType {
   BANK = "BANK",
   CASHBOOK = "CASHBOOK",
+  EMPLOYEE = 'EMPLOYEE',
 }
 
 export enum RecurringPaymentDateType {

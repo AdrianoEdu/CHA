@@ -53,6 +53,21 @@ const result: CreateFinancialCategoryDto[] = [
     accountType: AccountType.CASHBOOK,
     financialFlowType: FinancialFlowType.OUT,
   },
+  {
+    name: "Salario",
+    accountType: AccountType.EMPLOYEE,
+    financialFlowType: FinancialFlowType.OUT
+  },
+  {
+    name: "13° Salário",
+    accountType: AccountType.EMPLOYEE,
+    financialFlowType: FinancialFlowType.OUT
+  },
+  {
+    name: "Férias",
+    accountType: AccountType.EMPLOYEE,
+    financialFlowType: FinancialFlowType.OUT
+  },
 ];
 
 export async function seedFinancialCategory(prisma: PrismaClient) {

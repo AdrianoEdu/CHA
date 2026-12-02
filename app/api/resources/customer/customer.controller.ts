@@ -5,10 +5,10 @@
 
 import {
   CreateCustomerDto,
+  RemoverCustomerDto,
   UpdateCustomerDto,
 } from "../../dto/Customer/Customer";
 import { customerService } from "./customer.service";
-import { RemoveAdvanceReason } from "../../dto/AdvanceReason/AdvanceReason";
 import { Prisma } from "@/app/generated/prisma";
 import { parsePrismaQuery } from "../../utils/parseFindParams";
 
@@ -43,7 +43,7 @@ class CustomerController {
     }
   }
 
-  async remove({ id }: RemoveAdvanceReason) {
+  async remove({ id }: RemoverCustomerDto) {
     return await customerService.remove({ id });
   }
 }

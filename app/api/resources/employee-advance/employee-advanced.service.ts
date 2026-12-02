@@ -17,14 +17,18 @@ class EmployeeAdvanceService {
 
   async create({
     employeeId,
-    reasonId,
+    financialCategoryId,
     ...data
   }: CreateEmployeeAdvanceDto): Promise<void> {
     await this.databaseService.employeeAdvance.create({
       data: {
         ...data,
-        reason: { connect: { id: reasonId } },
-        employee: { connect: { id: employeeId } },
+        financialCategory: {
+          connect: { id: financialCategoryId },
+        },
+        employee: {
+          connect: { id: employeeId },
+        },
       },
     });
   }
@@ -102,11 +106,11 @@ class EmployeeAdvanceService {
   ): GetEmployeeAdvanceDto {
     return {
       id: item.id,
-      reasonId: item.reasonId,
       createdAt: item.createdAt,
       amount: Number(item.amount),
       employeeId: item.employeeId,
       reasonName: item.reason?.name ?? "",
+      financialCategoryId: item.financialCategoryId,
     };
   }
 }

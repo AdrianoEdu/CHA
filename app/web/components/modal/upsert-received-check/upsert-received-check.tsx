@@ -14,8 +14,6 @@ import {
   CreateReceivedCheckDTO,
   UpdateReceivedCheckDTO,
 } from "@/app/web/dto/receive-check.dto";
-import { bankService } from "@/app/web/services/bankService/bankService";
-import { customerService } from "@/app/web/services/customerService/customerService";
 import ComboBox from "../../combobox/combobox";
 import useCustomers from "@/app/web/hook/customer";
 import useBanks from "@/app/web/hook/bank";

@@ -51,6 +51,7 @@ enum UserRole {
 enum AccountType {
   BANK
   CASHBOOK
+  EMPLOYEE
 }
 
 enum EmployeePositionEnum {
@@ -142,21 +143,10 @@ model EmployeeAdvance {
   employeeId String
   employee   Employee @relation(fields: [employeeId], references: [id])
 
-  reasonId String
-  reason   AdvanceReason @relation(fields: [reasonId], references: [id])
+  financialCategoryId String
+  financialCategory   FinancialCategory @relation(fields: [financialCategoryId], references: [id])
 
   @@map("employee_advances")
-}
-
-model AdvanceReason {
-  id        String   @id @default(uuid())
-  name      String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  advances EmployeeAdvance[]
-
-  @@map("advance_reasons")
 }
 
 model Customer {
@@ -274,9 +264,10 @@ model FinancialCategory {
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt
 
-  payment       Payment[]
-  cashBook      CashBook[]
-  bankStatement BankStatement[]
+  payment          Payment[]
+  cashBook         CashBook[]
+  bankStatement    BankStatement[]
+  employeeAdvances EmployeeAdvance[]
 
   @@map("financial_categories")
 }

@@ -10,15 +10,17 @@ import Button from "../../button/button";
 import Input, { InputType } from "../../input/input";
 import { i18n } from "@/app/web/constants/i18n";
 import ComboBox from "../../combobox/combobox";
-import { advanceReasonService } from "@/app/web/services/advanceReasonService/advanceReasonService";
-import {
-  FindAdvanceReasonDto,
-  SelectOptionAEmployeeAdvance,
-} from "@/app/web/dto/advance-reason.dto";
 import { CreateEmployeeAdvanceDto } from "@/app/web/dto/employee-advance.dto";
+import useFinancialCategories from "@/app/web/hook/financialCategory";
+import { AccountType } from "@/app/web/constants/enum";
 
 const { Register } = i18n["Pt-Br"].Components.Modal.EmployeeAdvanced;
 const { cancel, register } = i18n["Pt-Br"].Components.Modal.Generic;
+
+type SelectOption = {
+  id: string;
+  name: string;
+};
 
 export function parseMoney(value: string | number): number {
   if (typeof value === "number") {
@@ -56,27 +58,27 @@ export default function RegisterEmployeeAdvanceModal({
   const [name, setName] = useState("");
   const [amount, setAmount] = useState("");
 
-  const [advanceReasonList, setAdvanceReasonList] = useState<
-    FindAdvanceReasonDto[]
-  >([]);
+  const [financialCategoryOptions, setFinancialCategoryOptions] =
+    useState<SelectOption[]>([]);
 
-  const [selectedOption, setSelectedOption] =
-    useState<SelectOptionAEmployeeAdvance | null | undefined>(null);
+  const [selectedOption, setSelectedOption] = useState<SelectOption>();
+
+  const { financialCategories } = useFinancialCategories();
 
   useEffect(() => {
     setName(employeeName);
     handleGetAllAdvanceReason();
-  }, [employeeName]);
+  }, [employeeName, financialCategories]);
 
   const handleGetAllAdvanceReason = async (): Promise<void> => {
-    const { advanceReason } = await advanceReasonService.findAll({
-      skip: 0,
-      take: 0,
-      all: true,
-      orderBy: { createdAt: "desc" },
-    });
+    const options: SelectOption[] = financialCategories
+      .filter((item) => item.accountType === AccountType.EMPLOYEE)
+      .map((item) => ({
+        id: item.id,
+        name: item.name,
+      }));
 
-    setAdvanceReasonList(advanceReason);
+    setFinancialCategoryOptions(options)
   };
 
   const handleRegisterAdvanceEmployee = async (): Promise<void> => {
@@ -85,7 +87,7 @@ export default function RegisterEmployeeAdvanceModal({
     await onRegister({
       employeeId,
       amount: parseMoney(amount),
-      reasonId: selectedOption.id,
+      financialCategoryid: selectedOption.id
     });
   };
 
@@ -102,7 +104,7 @@ export default function RegisterEmployeeAdvanceModal({
         valueKey="id"
         labelKey="name"
         selected={selectedOption}
-        options={advanceReasonList}
+        options={financialCategoryOptions}
         onSelectOption={setSelectedOption}
       />
 
