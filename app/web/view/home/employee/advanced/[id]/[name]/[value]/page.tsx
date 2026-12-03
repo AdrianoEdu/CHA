@@ -353,11 +353,11 @@ export default function EmployeeAdvanced() {
 
   const onHandleRegisterEmployeeAdvanceModal = async ({
     amount,
-    financialCategoryid,
+    financialCategoryId,
   }: CreateEmployeeAdvanceDto): Promise<void> => {
     await employeeAdvanceService.create({
       amount,
-      financialCategoryid,
+      financialCategoryId,
       employeeId: id as string,
     });
 
@@ -661,6 +661,7 @@ export default function EmployeeAdvanced() {
         <Table
           enableFilter
           take={takeEmployees}
+          showAddButton={false}
           currentPage={currentPage}
           rows={employeeAdvanceList}
           onFilterChange={setFilter}

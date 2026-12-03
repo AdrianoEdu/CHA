@@ -9,7 +9,7 @@ import { PaginationDto } from "./pagination.dto";
 export interface CreateEmployeeAdvanceDto {
   amount: number;
   employeeId: string;
-  financialCategoryid: string;
+  financialCategoryId: string;
 }
 
 export interface GetAllEmployeeAdvanceDto {
@@ -24,7 +24,7 @@ export interface UpdateEmployeeAdvanveDto {
   amount?: number;
   employeeId?: string;
   reasonName?: string;
-  financialCategoryid: string;
+  financialCategoryId: string;
 }
 
 export interface SendEmployeeAdvanceDto

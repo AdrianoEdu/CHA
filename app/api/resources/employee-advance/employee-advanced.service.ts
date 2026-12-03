@@ -1,3 +1,4 @@
+
 // Copyright (c) 2026-03-14
 // Contabilidade H. Alvarenga LTDA
 // Developed by Adriano Trentin Jr.
@@ -15,42 +16,79 @@ import {
 class EmployeeAdvanceService {
   private databaseService = databaseService;
 
-  async create({
-    employeeId,
-    financialCategoryId,
-    ...data
-  }: CreateEmployeeAdvanceDto): Promise<void> {
+  async create(data: CreateEmployeeAdvanceDto): Promise<void> {
+    console.log("EmployeeAdvance recebido:", data);
+    console.log("financialCategoryId:", data.financialCategoryId);
+    console.log("financialCategoryid:", (data as any).financialCategoryid);
+
+    const {
+      employeeId,
+      financialCategoryId,
+      ...rest
+    } = data;
+
     await this.databaseService.employeeAdvance.create({
       data: {
-        ...data,
-        financialCategory: {
-          connect: { id: financialCategoryId },
-        },
+        ...rest,
         employee: {
-          connect: { id: employeeId },
+          connect: {
+            id: employeeId,
+          },
+        },
+        financialCategory: {
+          connect: {
+            id: financialCategoryId,
+          },
         },
       },
     });
   }
-
   async update(id: string, data: Partial<GetEmployeeAdvanceDto>) {
+    const updateData: Prisma.EmployeeAdvanceUpdateInput = {};
+
+    if (data.amount !== undefined) {
+      updateData.amount = data.amount;
+    }
+
+    if (data.employeeId) {
+      updateData.employee = {
+        connect: {
+          id: data.employeeId,
+        },
+      };
+    }
+
+    if (data.financialCategoryId) {
+      updateData.financialCategory = {
+        connect: {
+          id: data.financialCategoryId,
+        },
+      };
+    }
+
     await this.databaseService.employeeAdvance.update({
       where: { id },
-      data,
+      data: updateData,
     });
   }
 
   async findByName({ reasonName }: Partial<GetEmployeeAdvanceDto>) {
-    return this.databaseService.employee.findFirst({
-      where: { name: reasonName },
+    if (!reasonName) return null;
+
+    return this.databaseService.financialCategory.findFirst({
+      where: {
+        name: reasonName,
+      },
     });
   }
 
   async findMany(
     baseQuery: Prisma.EmployeeAdvanceFindManyArgs,
   ): Promise<GetEmployeeAdvanceDto[]> {
+    const query = this.normalizeQuery(baseQuery);
+
     const result = await this.databaseService.employeeAdvance.findMany({
-      ...baseQuery,
+      ...query,
     });
 
     return result.map((data) => this.mapEmployeeAdvance(data));
@@ -59,13 +97,13 @@ class EmployeeAdvanceService {
   async findManyByFilters(
     baseQuery: Prisma.EmployeeAdvanceFindManyArgs,
   ): Promise<GetEmployeeAdvanceDto[]> {
+    const query = this.normalizeQuery(baseQuery);
+
     const result = await this.databaseService.employeeAdvance.findMany({
-      ...baseQuery,
+      ...query,
     });
 
-    return result.map((employeeAdvanced) =>
-      this.mapEmployeeAdvance(employeeAdvanced),
-    );
+    return result.map((data) => this.mapEmployeeAdvance(data));
   }
 
   async findCheckUsage(
@@ -83,25 +121,54 @@ class EmployeeAdvanceService {
       orderBy: params.orderBy,
     };
 
-    if (params.select) baseQuery.select = params.select;
-    if (params.include) baseQuery.include = params.include;
+    if (params.select) {
+      baseQuery.select = params.select;
+    }
+
+    if (params.include) {
+      baseQuery.include = params.include;
+    }
 
     const count = await this.databaseService.employeeAdvance.count({
       where: baseQuery.where,
     });
 
-    if (params.where)
-      return {
-        count,
-        employeeAdvanced: await this.findManyByFilters(baseQuery),
-      };
+    const employeeAdvanced = params.where
+      ? await this.findManyByFilters(baseQuery)
+      : await this.findMany(baseQuery);
 
-    return { count, employeeAdvanced: await this.findMany(baseQuery) };
+    return {
+      count,
+      employeeAdvanced,
+    };
+  }
+
+  private normalizeQuery(
+    baseQuery: Prisma.EmployeeAdvanceFindManyArgs,
+  ): Prisma.EmployeeAdvanceFindManyArgs {
+    const query = { ...baseQuery };
+
+    if (query.include) {
+      const include = {
+        ...query.include,
+      } as Record<string, unknown>;
+
+      if (include.reason) {
+        include.financialCategory = include.reason;
+        delete include.reason;
+      }
+
+      query.include = include as Prisma.EmployeeAdvanceInclude;
+    }
+
+    return query;
   }
 
   private mapEmployeeAdvance(
     item: EmployeeAdvance & {
-      reason?: { name: string } | null;
+      financialCategory?: {
+        name: string;
+      } | null;
     },
   ): GetEmployeeAdvanceDto {
     return {
@@ -109,7 +176,7 @@ class EmployeeAdvanceService {
       createdAt: item.createdAt,
       amount: Number(item.amount),
       employeeId: item.employeeId,
-      reasonName: item.reason?.name ?? "",
+      reasonName: item.financialCategory?.name ?? "",
       financialCategoryId: item.financialCategoryId,
     };
   }

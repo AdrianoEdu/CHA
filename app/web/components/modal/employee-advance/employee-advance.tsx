@@ -87,7 +87,7 @@ export default function RegisterEmployeeAdvanceModal({
     await onRegister({
       employeeId,
       amount: parseMoney(amount),
-      financialCategoryid: selectedOption.id
+      financialCategoryId: selectedOption.id
     });
   };
 

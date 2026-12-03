@@ -1,3 +1,4 @@
+
 // Copyright (c) 2026-03-12
 // Contabilidade H. Alvarenga LTDA
 // Developed by Adriano Trentin Jr.
@@ -21,6 +22,7 @@ interface TableProps<T> {
   currentPage?: number;
 
   enableFilter?: boolean;
+  showAddButton?: boolean;
 
   filterType?: "text" | "select";
   filterOptions?: {
@@ -68,6 +70,7 @@ export default function Table<T>({
   currentPage,
   title = "Tabela",
   enableFilter = false,
+  showAddButton = true,
 
   filterType = "text",
   filterOptions = [],
@@ -128,8 +131,9 @@ export default function Table<T>({
                   </select>
                 )}
 
-                {onActionClicked && (
+                {showAddButton && onActionClicked && (
                   <button
+                    type="button"
                     className="bg-blue-500 text-white px-3 py-1 rounded-md hover:bg-blue-600 transition"
                     onClick={onActionClicked}
                   >
@@ -166,11 +170,10 @@ export default function Table<T>({
                       safeRows.map((row, rowIndex) => (
                         <tr
                           key={rowIndex}
-                          className={`border-b border-slate-200 ${
-                            onRowClick
+                          className={`border-b border-slate-200 ${onRowClick
                               ? "cursor-pointer hover:bg-slate-100 transition"
                               : ""
-                          }`}
+                            }`}
                           onClick={() => onRowClick?.(row)}
                         >
                           {columns.map((col, colIndex) => (
