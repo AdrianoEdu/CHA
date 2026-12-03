@@ -6,10 +6,10 @@ import { financialCategoryService } from "./financial-category.service";
 import { Prisma } from "@/app/generated/prisma";
 import {
   CreateFinancialCategoryDto,
+  RemoveFinancialCategoryDto,
   UpdateFinancialCategoryDto,
 } from "@/app/api/dto/FinancialCategory/FinancialCategory";
 import { parsePrismaQuery } from "@/app/api/utils/parseFindParams";
-import { RemoveAdvanceReason } from "@/app/api/dto/AdvanceReason/AdvanceReason";
 
 class FinancialCategoryController {
   private financialCategoryService;
@@ -48,10 +48,10 @@ class FinancialCategoryController {
       const name = searchParams.get("name") ?? "";
 
       return await this.financialCategoryService.findByName({ name });
-    } catch (error) {}
+    } catch (error) { }
   }
 
-  async remove({ id }: RemoveAdvanceReason) {
+  async remove({ id }: RemoveFinancialCategoryDto) {
     return await this.financialCategoryService.delete({ id });
   }
 }

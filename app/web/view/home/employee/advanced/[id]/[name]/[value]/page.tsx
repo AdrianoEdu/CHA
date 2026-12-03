@@ -353,11 +353,11 @@ export default function EmployeeAdvanced() {
 
   const onHandleRegisterEmployeeAdvanceModal = async ({
     amount,
-    reasonId,
+    financialCategoryid,
   }: CreateEmployeeAdvanceDto): Promise<void> => {
     await employeeAdvanceService.create({
       amount,
-      reasonId,
+      financialCategoryid,
       employeeId: id as string,
     });
 
