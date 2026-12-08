@@ -8,6 +8,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { GetCustomerDto } from "../../dto/customer.dto";
 import { customerService } from "../../services/customerService/customerService";
+import { useRefreshOnDataChange } from "../../utils/data-changes";
 
 const takeCustomers = 100;
 
@@ -81,6 +82,8 @@ export default function useCustomers() {
     getSnapshot,
     getServerSnapshot,
   );
+
+  useRefreshOnDataChange("customer", refetchCustomers, "mutation");
 
   useEffect(() => {
     if (!loaded && !request) {

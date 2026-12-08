@@ -7,6 +7,7 @@ import { decrypt, encrypt } from "@/app/web/lib/encrypt";
 import { appConfig } from "../../config/appConfig";
 import { deobfuscateKey } from "../../utils/obfuscate";
 import { toQuery } from "../../utils/parseQueryParams";
+import { publishDataChange } from "../../utils/data-changes";
 
 type HttpMethod = "GET" | "POST" | "PUT" | "DELETE" | "PATCH";
 
@@ -78,6 +79,10 @@ class RequestService {
 
     if (!response.ok) {
       throw new Error(data?.error || `Erro na requisição: ${response.status}`);
+    }
+
+    if (options.method !== "GET") {
+      publishDataChange(url);
     }
 
     if (data?.payload) {

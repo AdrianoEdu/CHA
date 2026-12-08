@@ -20,7 +20,10 @@ class ReceiveCheckService {
   }
 
   create(data: CreateReceivedCheckDTO) {
-    return requestService.post(this.url, data);
+    return requestService.post<
+      CreateReceivedCheckDTO,
+      Pick<ReceivedCheckDTO, "id" | "checkNumber">
+    >(this.url, data);
   }
 
   update(data: UpdateReceivedCheckDTO) {

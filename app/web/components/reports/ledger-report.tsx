@@ -5,9 +5,10 @@
 
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 import ReportFilterForm from "@/app/web/components/reports/report-filter-form";
+import ComboBox from "@/app/web/components/combobox/combobox";
 import ReportResults, {
   ReportColumn,
   ReportRow,
@@ -21,6 +22,8 @@ import { accountService } from "@/app/web/services/accountService/acountService"
 import { bankStatementService } from "@/app/web/services/bankStatementService/bankStatementService";
 import { cashBookService } from "@/app/web/services/cashBookService/cashBookService";
 import { financialCategoryService } from "@/app/web/services/financialCategoryService/financialCategoryService";
+import type { QuickCreateTarget } from "@/app/web/context/quick-create-context";
+import { useRefreshOnDataChange } from "@/app/web/utils/data-changes";
 import {
   createReportDateFilter,
   formatReportCurrency,
@@ -86,62 +89,98 @@ export default function LedgerReport({ mode }: Readonly<LedgerReportProps>) {
     [startDate, endDate],
   );
 
+  const loadAccounts = useCallback(async () => {
+    setIsLoadingAccounts(true);
+    setAccountsLoadFailed(false);
+
+    try {
+      const result = await accountService.findAll({
+        all: true,
+        take: 1000,
+        where: { accountType },
+        include: { bank: true },
+        orderBy: { createdAt: "desc" },
+      });
+
+      setAccounts(result.account);
+    } catch (error) {
+      console.error("Erro ao carregar contas do relatório financeiro:", error);
+      setAccountsLoadFailed(true);
+      toast.error(ReportKey.messages.loadAccountsError);
+    } finally {
+      setIsLoadingAccounts(false);
+    }
+  }, [accountType]);
+
+  const loadCategories = useCallback(async () => {
+    setIsLoadingCategories(true);
+    setCategoriesLoadFailed(false);
+
+    try {
+      const result = await financialCategoryService.findAll({
+        all: true,
+        take: 1000,
+        where: { accountType },
+        orderBy: { name: "asc" },
+      });
+
+      setCategories(result.financialCategories);
+    } catch (error) {
+      console.error(
+        "Erro ao carregar categorias do relatório financeiro:",
+        error,
+      );
+      setCategoriesLoadFailed(true);
+      toast.error(ReportKey.messages.loadCategoriesError);
+    } finally {
+      setIsLoadingCategories(false);
+    }
+  }, [accountType]);
+
   useEffect(() => {
-    let active = true;
-
-    const loadAccounts = async () => {
-      try {
-        const result = await accountService.findAll({
-          all: true,
-          take: 1000,
-          where: { accountType },
-          include: { bank: true },
-          orderBy: { createdAt: "desc" },
-        });
-
-        if (active) setAccounts(result.account);
-      } catch (error) {
-        console.error("Erro ao carregar contas do relatório financeiro:", error);
-        if (active) {
-          setAccountsLoadFailed(true);
-          toast.error(ReportKey.messages.loadAccountsError);
-        }
-      } finally {
-        if (active) setIsLoadingAccounts(false);
-      }
-    };
-
-    const loadCategories = async () => {
-      try {
-        const result = await financialCategoryService.findAll({
-          all: true,
-          take: 1000,
-          where: { accountType },
-          orderBy: { name: "asc" },
-        });
-
-        if (active) setCategories(result.financialCategories);
-      } catch (error) {
-        console.error(
-          "Erro ao carregar categorias do relatório financeiro:",
-          error,
-        );
-        if (active) {
-          setCategoriesLoadFailed(true);
-          toast.error(ReportKey.messages.loadCategoriesError);
-        }
-      } finally {
-        if (active) setIsLoadingCategories(false);
-      }
-    };
-
     void loadAccounts();
     void loadCategories();
+  }, [loadAccounts, loadCategories]);
 
-    return () => {
-      active = false;
-    };
-  }, [accountType]);
+  useRefreshOnDataChange("account", loadAccounts, "quick-create");
+  useRefreshOnDataChange(
+    "financial-category",
+    loadCategories,
+    "quick-create",
+  );
+
+  const accountOptions = useMemo(
+    () =>
+      accounts.map((account) => ({
+        id: account.id,
+        label: getAccountLabel(account, mode),
+      })),
+    [accounts, mode],
+  );
+
+  const accountQuickCreateTarget: QuickCreateTarget = {
+    entity: "bank-account",
+    onCreated: (result) => {
+      if (
+        result.entity === "bank-account" &&
+        result.item.accountType === accountType
+      ) {
+        setAccountId(result.item.id);
+      }
+    },
+  };
+
+  const categoryQuickCreateTarget: QuickCreateTarget = {
+    entity: "financial-category",
+    onCreated: (result) => {
+      if (
+        result.entity === "financial-category" &&
+        result.item.accountType === accountType
+      ) {
+        setCategoryId(result.item.id);
+      }
+    },
+  };
 
   const handleGenerateReport = async () => {
     setIsLoadingReport(true);
@@ -235,52 +274,54 @@ export default function LedgerReport({ mode }: Readonly<LedgerReportProps>) {
       >
         <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
           {ReportKey.filters.account}
-          <select
-            value={accountId}
-            onChange={(event) => setAccountId(event.target.value)}
+          <ComboBox
+            valueKey="id"
+            labelKey="label"
+            options={accountOptions}
+            selected={accountOptions.find(
+              (account) => account.id === accountId,
+            )}
+            onSelectOption={(account) => setAccountId(account?.id ?? "")}
+            quickCreateTarget={accountQuickCreateTarget}
             disabled={isLoadingAccounts}
-            className="h-10 rounded-md border border-gray-300 bg-white px-3 font-normal"
-          >
-            <option value="">
-              {isLoadingAccounts
+            placeholder={
+              isLoadingAccounts
                 ? i18n["Pt-Br"].Screen.UI.Loading
                 : accountsLoadFailed
                   ? ReportKey.messages.loadAccountsError
                   : accounts.length
                     ? ReportKey.filters.selectAccount
-                    : ReportKey.filters.noAccounts}
-            </option>
-            {accounts.map((account) => (
-              <option key={account.id} value={account.id}>
-                {getAccountLabel(account, mode)}
-              </option>
-            ))}
-          </select>
+                    : ReportKey.filters.noAccounts
+            }
+            className="h-10 rounded-md border border-gray-300 bg-white px-3 font-normal"
+          />
         </label>
 
         <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
           {ReportKey.filters.category}
-          <select
-            value={categoryId}
-            onChange={(event) => setCategoryId(event.target.value)}
+          <ComboBox<GetFinancialCategoryDto>
+            valueKey="id"
+            labelKey="name"
+            options={categories}
+            selected={categories.find(
+              (category) => category.id === categoryId,
+            )}
+            onSelectOption={(category) =>
+              setCategoryId(category?.id ?? "")
+            }
+            quickCreateTarget={categoryQuickCreateTarget}
             disabled={isLoadingCategories}
-            className="h-10 rounded-md border border-gray-300 bg-white px-3 font-normal"
-          >
-            <option value="">
-              {isLoadingCategories
+            placeholder={
+              isLoadingCategories
                 ? i18n["Pt-Br"].Screen.UI.Loading
                 : categoriesLoadFailed
                   ? ReportKey.messages.loadCategoriesError
                   : categories.length
                     ? ReportKey.filters.selectCategory
-                    : ReportKey.filters.noCategories}
-            </option>
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </select>
+                    : ReportKey.filters.noCategories
+            }
+            className="h-10 rounded-md border border-gray-300 bg-white px-3 font-normal"
+          />
         </label>
       </ReportFilterForm>
 

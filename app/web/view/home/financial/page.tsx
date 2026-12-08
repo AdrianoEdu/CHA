@@ -22,6 +22,7 @@ import { useAuth } from "@/app/web/providers/AuthProvider";
 import { useModal } from "@/app/web/providers/ModalProvider";
 import { financialCategoryService } from "@/app/web/services/financialCategoryService/financialCategoryService";
 import { handleGenericFilter } from "@/app/web/utils/filters";
+import { useRefreshOnDataChange } from "@/app/web/utils/data-changes";
 import React, { useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 
@@ -184,6 +185,18 @@ export default function FinancialCategory() {
 
     openModal(<RemoveModal onClose={closeModal} onConfirm={remove} />);
   };
+
+  useRefreshOnDataChange(
+    "financial-category",
+    async () => {
+      if (filter) {
+        await handleFilterFinancialCategoryName(currentPage);
+      } else {
+        await handleGetAllFinancialCategory(currentPage);
+      }
+    },
+    "quick-create",
+  );
 
   const getColumns = (): TableColumn<GetFinancialCategoryDto>[] => {
     const columns: TableColumn<GetFinancialCategoryDto>[] = [

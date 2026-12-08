@@ -31,6 +31,7 @@ import {
 import { CalendarIcon, UsersIcon } from "@/app/web/icons";
 import { i18n } from "@/app/web/constants/i18n";
 import useEmployees from "@/app/web/hook/employee";
+import type { QuickCreateTarget } from "@/app/web/context/quick-create-context";
 
 interface RecurringPaymentModalProps {
   employeeId?: string;
@@ -173,7 +174,7 @@ export default function UpsertRecurringPaymentModal({
     } finally {
       setLoadingEmployees(false);
     }
-  }, []);
+  }, [employees]);
 
   useEffect(() => {
     if (!isEmployee) {
@@ -252,6 +253,23 @@ export default function UpsertRecurringPaymentModal({
     });
 
     setFormError("");
+  };
+
+  const employeeQuickCreateTarget: QuickCreateTarget = {
+    entity: "employee",
+    onCreated: (result) => {
+      if (result.entity === "employee") {
+        const option = {
+          id: result.item.id,
+          name: result.item.name,
+        };
+        setEmployeeOptions((current) => [
+          ...current.filter(({ id }) => id !== option.id),
+          option,
+        ]);
+        handleEmployeeChange(option);
+      }
+    },
   };
 
   const handleSubmit = (): void => {
@@ -371,6 +389,7 @@ export default function UpsertRecurringPaymentModal({
               selected={selectedEmployee}
               name={RecurringPaymentKey.selectEmployee}
               onSelectOption={handleEmployeeChange}
+              quickCreateTarget={employeeQuickCreateTarget}
               disabled={isEmployeeRecurringPayment}
             />
 

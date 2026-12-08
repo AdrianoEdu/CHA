@@ -18,6 +18,7 @@ import useCustomers from "@/app/web/hook/customer";
 import useFinancialCategories from "@/app/web/hook/financialCategory";
 import useEmployees from "@/app/web/hook/employee";
 import { i18n } from "@/app/web/constants/i18n";
+import type { QuickCreateTarget } from "@/app/web/context/quick-create-context";
 
 const PaymentModalKey = i18n["Pt-Br"].Screen.UI.Forms.Payment;
 
@@ -183,6 +184,42 @@ export default function UpsertPaymentModal({
     });
   };
 
+  const financialCategoryQuickCreateTarget: QuickCreateTarget = {
+    entity: "financial-category",
+    onCreated: (result) => {
+      if (result.entity === "financial-category") {
+        handleSelectFinancialCategory({
+          id: result.item.id,
+          name: result.item.name,
+        });
+      }
+    },
+  };
+
+  const employeeQuickCreateTarget: QuickCreateTarget = {
+    entity: "employee",
+    onCreated: (result) => {
+      if (result.entity === "employee") {
+        handleSelectEmployee({
+          id: result.item.id,
+          name: result.item.name,
+        });
+      }
+    },
+  };
+
+  const customerQuickCreateTarget: QuickCreateTarget = {
+    entity: "customer",
+    onCreated: (result) => {
+      if (result.entity === "customer") {
+        handleSelectCustomer({
+          id: result.item.id,
+          name: result.item.name,
+        });
+      }
+    },
+  };
+
   const handleUpsertPayment = (): void => {
     const { id, ...paymentData } = paymentList;
 
@@ -264,6 +301,7 @@ export default function UpsertPaymentModal({
         options={optionsFinancialCategory}
         name={PaymentModalKey.financialCategory}
         onSelectOption={handleSelectFinancialCategory}
+        quickCreateTarget={financialCategoryQuickCreateTarget}
       />
 
       <div className="flex flex-row w-full h-[0.25] bg-gray-300" />
@@ -300,6 +338,7 @@ export default function UpsertPaymentModal({
           selected={optionEmployee.find(
             ({ id }) => id === paymentList.employeeId,
           )}
+          quickCreateTarget={employeeQuickCreateTarget}
         />
       )}
 
@@ -313,6 +352,7 @@ export default function UpsertPaymentModal({
           selected={optionCustomer.find(
             ({ id }) => id === paymentList.customerId,
           )}
+          quickCreateTarget={customerQuickCreateTarget}
         />
       )}
 

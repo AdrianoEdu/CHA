@@ -6,7 +6,8 @@
 
 "use client";
 
-import { SelectHTMLAttributes } from "react";
+import { FocusEvent, SelectHTMLAttributes } from "react";
+import { QuickCreateTarget, useQuickCreateContext } from "@/app/web/context/quick-create-context";
 
 type KeyOf<T> = keyof T & string;
 
@@ -19,6 +20,7 @@ export interface ComboboxProps<T> extends Omit<
   label?: string;
   placeholder?: string;
   onSelectOption: (data?: T) => void;
+  quickCreateTarget?: QuickCreateTarget;
   valueKey: KeyOf<T> | string;
   labelKey: KeyOf<T> | string;
 }
@@ -31,13 +33,15 @@ export default function ComboBox<T>({
   labelKey,
   placeholder = "Selecione...",
   onSelectOption,
+  quickCreateTarget,
   className,
   ...rest
 }: Readonly<ComboboxProps<T>>) {
+  const quickCreateContext = useQuickCreateContext();
+  const { onFocus, onBlur, ...selectProps } = rest;
+
   const selectedValue =
-  selected != null
-    ? String(selected[valueKey as keyof T])
-    : "";
+    selected != null ? String(selected[valueKey as keyof T]) : "";
 
   const handleChange = (value: string) => {
     const item = options.find(
@@ -45,6 +49,16 @@ export default function ComboBox<T>({
     );
 
     onSelectOption(item);
+  };
+
+  const handleFocus = (event: FocusEvent<HTMLSelectElement>) => {
+    onFocus?.(event);
+    quickCreateContext?.setActiveTarget(quickCreateTarget ?? null);
+  };
+
+  const handleBlur = (event: FocusEvent<HTMLSelectElement>) => {
+    onBlur?.(event);
+    quickCreateContext?.setActiveTarget(null);
   };
 
   return (
@@ -60,10 +74,12 @@ export default function ComboBox<T>({
 
       <div className="relative w-full">
         <select
-          {...rest}
-          id={rest.id ?? rest.name}
+          {...selectProps}
+          id={selectProps.id ?? selectProps.name}
           value={selectedValue}
           onChange={(event) => handleChange(event.target.value)}
+          onFocus={handleFocus}
+          onBlur={handleBlur}
           className={`h-11 w-full appearance-none rounded-lg border border-gray-300 bg-white px-3 pr-10 text-sm text-gray-900 shadow-sm outline-none transition-colors hover:border-gray-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-100 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 ${
             className ?? ""
           }`}

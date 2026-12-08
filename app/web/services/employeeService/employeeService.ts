@@ -6,6 +6,7 @@
 import { requestService } from "../requestService/requestService";
 import {
   CreateEmployeeDto,
+  EmployeeDto,
   EmployeeParams,
   GetEmployeeDtoParams,
   UpdateEmployeeDto,
@@ -19,7 +20,10 @@ class EmployeeService {
   }
 
   create(data: CreateEmployeeDto) {
-    return requestService.post(this.url, data);
+    return requestService.post<
+      CreateEmployeeDto,
+      Pick<EmployeeDto, "name"> & { id: string }
+    >(this.url, data);
   }
 
   findAll(data: EmployeeParams) {

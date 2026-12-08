@@ -18,6 +18,7 @@ import ComboBox from "../../combobox/combobox";
 import useCustomers from "@/app/web/hook/customer";
 import useBanks from "@/app/web/hook/bank";
 import { i18n } from "@/app/web/constants/i18n";
+import type { QuickCreateTarget } from "@/app/web/context/quick-create-context";
 
 const ReceivedCheckKey = i18n["Pt-Br"].Screen.UI.Forms.ReceivedCheck;
 const GenericModalKey = i18n["Pt-Br"].Components.Modal.Generic;
@@ -112,11 +113,11 @@ export default function UpsertReceivedCheckModal({
     setCustomerOptions(optionsCustomers);
 
     const selectedCustomer = optionsCustomers.find(
-      ({ id }) => id === data?.customerId,
+      ({ id }) => id === (receivedCheck.customerId ?? data?.customerId),
     );
 
     setSelectedCustomer(selectedCustomer);
-  }, [data?.customerId]);
+  }, [customers, data?.customerId, receivedCheck.customerId]);
 
   const handleGetAllBanks = useCallback(async (): Promise<void> => {
     const optionsBanks = banks.map(({ id, name, agencies }) => ({
@@ -128,7 +129,7 @@ export default function UpsertReceivedCheckModal({
     setBankOptions(optionsBanks);
 
     const selectedBank = optionsBanks.find(
-      ({ id }) => id === data?.bankId,
+      ({ id }) => id === (receivedCheck.bankId ?? data?.bankId),
     );
 
     setSelectedBank(selectedBank);
@@ -141,16 +142,25 @@ export default function UpsertReceivedCheckModal({
     setAgencyOptions(optionsAgencies);
 
     const selectedAgency = optionsAgencies.find(
-      ({ id }) => id === data?.agency,
+      ({ id }) => id === (receivedCheck.agency ?? data?.agency),
     );
 
     setSelectedAgency(
       selectedAgency ??
-      (data?.agency
-        ? { id: data.agency, name: data.agency }
+      ((receivedCheck.agency ?? data?.agency)
+        ? {
+            id: receivedCheck.agency ?? data?.agency ?? "",
+            name: receivedCheck.agency ?? data?.agency ?? "",
+          }
         : undefined),
     );
-  }, [data?.agency, data?.bankId]);
+  }, [
+    banks,
+    data?.agency,
+    data?.bankId,
+    receivedCheck.agency,
+    receivedCheck.bankId,
+  ]);
 
   useEffect(() => {
     let isMounted = true;
@@ -254,6 +264,31 @@ export default function UpsertReceivedCheckModal({
     });
   };
 
+  const customerQuickCreateTarget: QuickCreateTarget = {
+    entity: "customer",
+    onCreated: (result) => {
+      if (result.entity === "customer") {
+        handleSelectCustomer({
+          id: result.item.id,
+          name: result.item.name,
+        });
+      }
+    },
+  };
+
+  const bankQuickCreateTarget: QuickCreateTarget = {
+    entity: "bank",
+    onCreated: (result) => {
+      if (result.entity === "bank") {
+        handleSetBankWithAgencies({
+          id: result.item.id,
+          name: result.item.name,
+          list: result.item.agencies,
+        });
+      }
+    },
+  };
+
   const handleUpsertReceivedCheck = (): void => {
     if (
       !receivedCheck.bankId ||
@@ -311,6 +346,7 @@ export default function UpsertReceivedCheckModal({
         options={customerOptions}
         onSelectOption={handleSelectCustomer}
         placeholder={FinancialEntryFormKey.selectCustomer}
+        quickCreateTarget={customerQuickCreateTarget}
       />
 
       <ComboBox<SelectOption>
@@ -320,6 +356,7 @@ export default function UpsertReceivedCheckModal({
         selected={selectBank}
         placeholder={FinancialEntryFormKey.selectBank}
         onSelectOption={handleSetBankWithAgencies}
+        quickCreateTarget={bankQuickCreateTarget}
       />
 
       {agencyOptions.length > 0 && (

@@ -27,6 +27,7 @@ import { useModal } from "@/app/web/providers/ModalProvider";
 import { employeeService } from "@/app/web/services/employeeService/employeeService";
 import { GetEmployeePosition } from "@/app/web/utils/employee/employee";
 import { handleGenericFilter } from "@/app/web/utils/filters";
+import { useRefreshOnDataChange } from "@/app/web/utils/data-changes";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
@@ -239,6 +240,18 @@ export default function EmployeeScreen() {
     setCurrentPage(1);
     setFilter(name.trim());
   };
+
+  useRefreshOnDataChange(
+    "employee",
+    async () => {
+      if (filter) {
+        await handleFilterEmployeeName(currentPage);
+      } else {
+        await handleFindEmployees(currentPage);
+      }
+    },
+    "quick-create",
+  );
 
   const getColumns = (): TableColumn<EmployeeDto>[] => {
     const columns: TableColumn<EmployeeDto>[] = [

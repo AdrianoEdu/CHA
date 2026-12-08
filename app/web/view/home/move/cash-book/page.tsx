@@ -23,6 +23,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { CreateCashBookDto, UpdateCashBookDto } from "@/app/web/dto/cash-book.dto";
+import { useRefreshOnDataChange } from "@/app/web/utils/data-changes";
 
 const takeCashBook = 20;
 
@@ -110,6 +111,8 @@ export default function CashBookPage() {
     await handleGetCashBook();
     await handleGetBankAccount();
   };
+
+  useRefreshOnDataChange("cash-book", handleRefreshCashBook, "quick-create");
 
   useEffect(() => {
     handleGetBankAccount();

@@ -6,6 +6,7 @@
 import {
   BankParams,
   CreateBankDto,
+  GetBankDto,
   GetBankDtoParams,
   UpdateBankDto,
 } from "../../dto/bank.dto";
@@ -23,7 +24,7 @@ class BankService {
   }
 
   create(data: CreateBankDto) {
-    return requestService.post<CreateBankDto, void>(this.url, data);
+    return requestService.post<CreateBankDto, GetBankDto>(this.url, data);
   }
 
   findAll(data?: BankParams) {

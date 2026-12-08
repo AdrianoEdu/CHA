@@ -24,6 +24,7 @@ import { TransactionStatus } from "@/app/web/constants/enum";
 import useCustomers from "@/app/web/hook/customer";
 import useFinancialCategories from "@/app/web/hook/financialCategory";
 import { i18n } from "@/app/web/constants/i18n";
+import type { QuickCreateTarget } from "@/app/web/context/quick-create-context";
 
 const TransactionKey = i18n["Pt-Br"].Screen.UI.Forms.Transaction;
 
@@ -126,14 +127,14 @@ export function UpsertTransaction({
         setCustomerList(customerOptions);
 
         setFinancialCategoryOption(
-          categories.find(
-            ({ id }) => id === editData?.category.id,
+          categories.find(({ id }) =>
+            id === (data.categoryId || editData?.category.id),
           ),
         );
 
         setCustomerOption(
           customerOptions.find(
-            ({ id }) => id === editData?.customer.id,
+            ({ id }) => id === (data.customerId || editData?.customer.id),
           ),
         );
       } catch (error) {
@@ -148,7 +149,14 @@ export function UpsertTransaction({
     return () => {
       isMounted = false;
     };
-  }, [editData?.category.id, editData?.customer.id]);
+  }, [
+    customers,
+    financialCategories,
+    data.categoryId,
+    data.customerId,
+    editData?.category.id,
+    editData?.customer.id,
+  ]);
 
   const handleUpsertData = (
     value: Partial<UpsertTransactionDto>,
@@ -185,6 +193,30 @@ export function UpsertTransaction({
     handleUpsertData({
       customerId: option?.id ?? "",
     });
+  };
+
+  const financialCategoryQuickCreateTarget: QuickCreateTarget = {
+    entity: "financial-category",
+    onCreated: (result) => {
+      if (result.entity === "financial-category") {
+        handleSelectFinancialCategory({
+          id: result.item.id,
+          name: result.item.name,
+        });
+      }
+    },
+  };
+
+  const customerQuickCreateTarget: QuickCreateTarget = {
+    entity: "customer",
+    onCreated: (result) => {
+      if (result.entity === "customer") {
+        handleSelectCustomerOption({
+          id: result.item.id,
+          name: result.item.name,
+        });
+      }
+    },
   };
 
   const handleSetDueDate = (
@@ -233,6 +265,7 @@ export function UpsertTransaction({
         selected={financialCategoryOption}
         label={TransactionKey.financialCategory}
         onSelectOption={handleSelectFinancialCategory}
+        quickCreateTarget={financialCategoryQuickCreateTarget}
       />
 
       <ComboBox<SelectOption>
@@ -242,6 +275,7 @@ export function UpsertTransaction({
         selected={customerOption}
         label={TransactionKey.customer}
         onSelectOption={handleSelectCustomerOption}
+        quickCreateTarget={customerQuickCreateTarget}
       />
 
       <Input

@@ -13,6 +13,7 @@ import ComboBox from "../../combobox/combobox";
 import { CreateEmployeeAdvanceDto } from "@/app/web/dto/employee-advance.dto";
 import useFinancialCategories from "@/app/web/hook/financialCategory";
 import { AccountType } from "@/app/web/constants/enum";
+import type { QuickCreateTarget } from "@/app/web/context/quick-create-context";
 
 const { Register } = i18n["Pt-Br"].Components.Modal.EmployeeAdvanced;
 const { cancel, register } = i18n["Pt-Br"].Components.Modal.Generic;
@@ -91,6 +92,20 @@ export default function RegisterEmployeeAdvanceModal({
     });
   };
 
+  const financialCategoryQuickCreateTarget: QuickCreateTarget = {
+    entity: "financial-category",
+    onCreated: (result) => {
+      if (result.entity === "financial-category") {
+        const option = { id: result.item.id, name: result.item.name };
+        setFinancialCategoryOptions((current) => [
+          ...current.filter(({ id }) => id !== option.id),
+          option,
+        ]);
+        setSelectedOption(option);
+      }
+    },
+  };
+
   return (
     <div className="flex flex-col w-full gap-2">
       <Input
@@ -106,6 +121,7 @@ export default function RegisterEmployeeAdvanceModal({
         selected={selectedOption}
         options={financialCategoryOptions}
         onSelectOption={setSelectedOption}
+        quickCreateTarget={financialCategoryQuickCreateTarget}
       />
 
       <Input

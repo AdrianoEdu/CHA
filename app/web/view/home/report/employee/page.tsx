@@ -5,9 +5,10 @@
 
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 import ReportFilterForm from "@/app/web/components/reports/report-filter-form";
+import ComboBox from "@/app/web/components/combobox/combobox";
 import ReportResults, {
   ReportColumn,
   ReportRow,
@@ -21,6 +22,8 @@ import { employeeService } from "@/app/web/services/employeeService/employeeServ
 import { paymentService } from "@/app/web/services/paymentService/paymentService";
 import { employeeAdvanceService } from "@/app/web/services/employeeAdvanceService/employeeAdvanceService";
 import { employeeVacationService } from "@/app/web/services/employeeVacationService/employeeVacationService";
+import type { QuickCreateTarget } from "@/app/web/context/quick-create-context";
+import { useRefreshOnDataChange } from "@/app/web/utils/data-changes";
 import {
   countReportDays,
   createReportDateFilter,
@@ -88,26 +91,38 @@ export default function EmployeeReportPage() {
     [startDate, endDate],
   );
 
-  useEffect(() => {
-    let active = true;
+  const loadEmployees = useCallback(async () => {
+    setIsLoadingEmployees(true);
 
-    employeeService
-      .findAll({ all: true, take: 1000, orderBy: { name: "asc" } })
-      .then(({ employee }) => {
-        if (active) setEmployees(employee);
-      })
-      .catch((error) => {
-        console.error("Erro ao carregar funcionários para o relatório:", error);
-        toast.error(ReportKey.messages.loadEmployeesError);
-      })
-      .finally(() => {
-        if (active) setIsLoadingEmployees(false);
+    try {
+      const { employee } = await employeeService.findAll({
+        all: true,
+        take: 1000,
+        orderBy: { name: "asc" },
       });
-
-    return () => {
-      active = false;
-    };
+      setEmployees(employee);
+    } catch (error) {
+      console.error("Erro ao carregar funcionários para o relatório:", error);
+      toast.error(ReportKey.messages.loadEmployeesError);
+    } finally {
+      setIsLoadingEmployees(false);
+    }
   }, []);
+
+  useEffect(() => {
+    void loadEmployees();
+  }, [loadEmployees]);
+
+  useRefreshOnDataChange("employee", loadEmployees, "quick-create");
+
+  const employeeQuickCreateTarget: QuickCreateTarget = {
+    entity: "employee",
+    onCreated: (result) => {
+      if (result.entity === "employee") {
+        setEmployeeId(result.item.id);
+      }
+    },
+  };
 
   const handleGenerateReport = async () => {
     if (!employeeId) {
@@ -272,23 +287,23 @@ export default function EmployeeReportPage() {
       >
         <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
           {ReportKey.filters.employee}
-          <select
-            value={employeeId}
-            onChange={(event) => setEmployeeId(event.target.value)}
+          <ComboBox<EmployeeDto>
+            valueKey="id"
+            labelKey="name"
+            options={employees}
+            selected={employees.find(
+              (employee) => employee.id === employeeId,
+            )}
+            onSelectOption={(employee) => setEmployeeId(employee?.id ?? "")}
+            quickCreateTarget={employeeQuickCreateTarget}
             disabled={isLoadingEmployees}
-            className="h-10 rounded-md border border-gray-300 bg-white px-3 font-normal"
-          >
-            <option value="">
-              {isLoadingEmployees
+            placeholder={
+              isLoadingEmployees
                 ? i18n["Pt-Br"].Screen.UI.Loading
-                : ReportKey.filters.selectEmployee}
-            </option>
-            {employees.map((employee) => (
-              <option key={employee.id} value={employee.id}>
-                {employee.name}
-              </option>
-            ))}
-          </select>
+                : ReportKey.filters.selectEmployee
+            }
+            className="h-10 rounded-md border border-gray-300 bg-white px-3 font-normal"
+          />
         </label>
       </ReportFilterForm>
 

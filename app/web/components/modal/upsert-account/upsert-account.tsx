@@ -20,6 +20,8 @@ import Input from "../../input/input";
 import { bankService } from "@/app/web/services/bankService/bankService";
 
 import { i18n } from "@/app/web/constants/i18n";
+import type { QuickCreateTarget } from "@/app/web/context/quick-create-context";
+import { useRefreshOnDataChange } from "@/app/web/utils/data-changes";
 
 
 export type UpsertAccountModalProps = {
@@ -110,6 +112,20 @@ export default function UpsertAccountModal({
     setFormError("");
   };
 
+  const bankQuickCreateTarget: QuickCreateTarget = {
+    entity: "bank",
+    onCreated: (result) => {
+      if (result.entity === "bank") {
+        handleSelectOption({
+          id: result.item.id,
+          name: result.item.name,
+        });
+      }
+    },
+  };
+
+  useRefreshOnDataChange("bank", handleFindBanks, "mutation");
+
   const handleUpsertData = (
     values: Partial<UpdateAccountDto>,
   ): void => {
@@ -191,6 +207,7 @@ export default function UpsertAccountModal({
             options={listBankOptions}
             name={fields.bank}
             onSelectOption={handleSelectOption}
+            quickCreateTarget={bankQuickCreateTarget}
           />
 
           {loadingBanks && (

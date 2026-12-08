@@ -6,12 +6,21 @@
 
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  type FocusEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 
 import { ReceivedCheckDTO } from "@/app/web/dto/receive-check.dto";
 import { ReceivedCheckStatus } from "@/app/web/constants/enum";
 import { receiveCheckService } from "../../services/receiveCheckService/receiveCheckService";
 import { i18n } from "@/app/web/constants/i18n";
+import type { QuickCreateTarget } from "@/app/web/context/quick-create-context";
+import { useQuickCreateContext } from "@/app/web/context/quick-create-context";
+import { useRefreshOnDataChange } from "@/app/web/utils/data-changes";
 
 const SelectReceivedChecksKey = i18n["Pt-Br"].Screen.UI.SelectReceivedChecks;
 
@@ -72,6 +81,39 @@ export default function SelectReceivedChecks({
     handleGetReceivedChecks();
   }, [handleGetReceivedChecks]);
 
+  const quickCreateContext = useQuickCreateContext();
+  const quickCreateTarget: QuickCreateTarget = {
+    entity: "received-check",
+    onCreated: (result) => {
+      if (result.entity === "received-check") {
+        onChange([...new Set([...selectedIds, result.item.id])]);
+      }
+    },
+  };
+
+  useRefreshOnDataChange(
+    "received-check",
+    handleGetReceivedChecks,
+    "mutation",
+  );
+
+  const handleFocusCapture = (): void => {
+    quickCreateContext?.setActiveTarget(quickCreateTarget);
+  };
+
+  const handleBlurCapture = (
+    event: FocusEvent<HTMLDivElement>,
+  ): void => {
+    const relatedTarget = event.relatedTarget;
+
+    if (
+      !(relatedTarget instanceof Node) ||
+      !event.currentTarget.contains(relatedTarget)
+    ) {
+      quickCreateContext?.setActiveTarget(null);
+    }
+  };
+
   const filteredChecks = useMemo(() => {
     const normalizedSearch = search.toLowerCase().trim();
 
@@ -130,7 +172,11 @@ export default function SelectReceivedChecks({
     filteredChecks.every((check) => selectedIds.includes(check.id));
 
   return (
-    <div className="flex w-full min-w-0 flex-col gap-4 sm:col-span-2">
+    <div
+      className="flex w-full min-w-0 flex-col gap-4 sm:col-span-2"
+      onFocusCapture={handleFocusCapture}
+      onBlurCapture={handleBlurCapture}
+    >
       <div className="flex flex-col gap-1">
         <h3 className="text-base font-semibold text-gray-800">
           {SelectReceivedChecksKey.title}

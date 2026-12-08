@@ -8,6 +8,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { GetBankDto } from "../../dto/bank.dto";
 import { bankService } from "../../services/bankService/bankService";
+import { useRefreshOnDataChange } from "../../utils/data-changes";
 
 const takeBanks = 100;
 
@@ -81,6 +82,8 @@ export default function useBanks() {
     getSnapshot,
     getServerSnapshot,
   );
+
+  useRefreshOnDataChange("bank", refetchBanks, "mutation");
 
   useEffect(() => {
     if (!loaded && !request) {

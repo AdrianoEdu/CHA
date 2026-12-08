@@ -22,6 +22,7 @@ import { useAuth } from "@/app/web/providers/AuthProvider";
 import { useModal } from "@/app/web/providers/ModalProvider";
 import { customerService } from "@/app/web/services/customerService/customerService";
 import { handleGenericFilter } from "@/app/web/utils/filters";
+import { useRefreshOnDataChange } from "@/app/web/utils/data-changes";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 import EditIcon from "@/app/web/icons/edit-icon";
@@ -158,6 +159,18 @@ export default function Customer() {
     setCurrentPage(1);
     setFilter(name.trim());
   };
+
+  useRefreshOnDataChange(
+    "customer",
+    async () => {
+      if (filter) {
+        await handleFilterCustomerName(currentPage);
+      } else {
+        await handleGetAllCustomers(currentPage);
+      }
+    },
+    "quick-create",
+  );
 
   const handleOpenModalEditCustomer = (
     e: React.MouseEvent,

@@ -6,6 +6,7 @@
 import {
   CreateCustomerDto,
   CustomerParams,
+  GetCustomerDto,
   GetCustomerDtoParams,
   UpdateCustomerDto,
 } from "../../dto/customer.dto";
@@ -23,7 +24,10 @@ class CustomerService {
   }
 
   create(data: CreateCustomerDto) {
-    return requestService.post<CreateCustomerDto, void>(this.url, data);
+    return requestService.post<CreateCustomerDto, GetCustomerDto>(
+      this.url,
+      data,
+    );
   }
 
   findAll(data?: CustomerParams): Promise<GetCustomerDtoParams> {

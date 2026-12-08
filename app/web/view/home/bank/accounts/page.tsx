@@ -22,6 +22,7 @@ import { DeleteIcon } from "@/app/web/icons";
 import EditIcon from "@/app/web/icons/edit-icon";
 import { useModal } from "@/app/web/providers/ModalProvider";
 import { accountService } from "@/app/web/services/accountService/acountService";
+import { useRefreshOnDataChange } from "@/app/web/utils/data-changes";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
@@ -79,6 +80,12 @@ export default function AccountScreen() {
     setCurrentPage(1);
     setFilter(value.trim());
   };
+
+  useRefreshOnDataChange(
+    "account",
+    () => handleFindAccounts(currentPage),
+    "quick-create",
+  );
 
   const navigateBankStatement = (row: GetAccountDto): void => {
     router.push(

@@ -21,6 +21,7 @@ import EditIcon from "@/app/web/icons/edit-icon";
 import { useModal } from "@/app/web/providers/ModalProvider";
 import { receiveCheckService } from "@/app/web/services/receiveCheckService/receiveCheckService";
 import { handleGenericFilter } from "@/app/web/utils/filters";
+import { useRefreshOnDataChange } from "@/app/web/utils/data-changes";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 
@@ -252,6 +253,18 @@ export default function ReceiveCheck() {
     setReceivedCheckList(receivedChecks);
     oldReceiveChecks = receivedChecks;
   }
+
+  useRefreshOnDataChange(
+    "received-check",
+    async () => {
+      if (filter) {
+        await handleFilterReceivedCheck(currentPage);
+      } else {
+        await handleGetAllReceivedChecks(currentPage);
+      }
+    },
+    "quick-create",
+  );
 
   return (
     <div>

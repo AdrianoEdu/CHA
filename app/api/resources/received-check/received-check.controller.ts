@@ -17,8 +17,9 @@ export class ReceivedCheckController {
 
   async create(decryptedBody: any) {
     try {
-      await this.receivedCheckService.create(decryptedBody);
-      return Response.json("success", { status: 201 });
+      const receivedCheck =
+        await this.receivedCheckService.create(decryptedBody);
+      return Response.json(receivedCheck, { status: 201 });
     } catch (error: any) {
       console.error("Erro ao criar recebimento de cheque:", error);
       return Response.json({ error: error.message }, { status: 500 });

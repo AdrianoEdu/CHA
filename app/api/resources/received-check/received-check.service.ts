@@ -3,7 +3,13 @@
 // Developed by Adriano Trentin Jr.
 // All rights reserved.
 
-import { AccountType, FinancialFlowType, Prisma, ReceivedCheckStatus } from "@/app/generated/prisma";
+import {
+  AccountType,
+  FinancialFlowType,
+  Prisma,
+  ReceivedCheck,
+  ReceivedCheckStatus,
+} from "@/app/generated/prisma";
 import { databaseService } from "../../providers/database/DatabaseService";
 import { HttpException } from "../../error/HttpException";
 import {
@@ -18,8 +24,8 @@ import { ReceivedCheckWithRelations } from "./types";
 class ReceivedCheckService {
   private databaseService = databaseService;
 
-  async create(data: CreateReceivedCheckDTO): Promise<void> {
-    await this.databaseService.$transaction(async (transaction) => {
+  async create(data: CreateReceivedCheckDTO): Promise<ReceivedCheck> {
+    return this.databaseService.$transaction(async (transaction) => {
       const receivedCheck = await transaction.receivedCheck.create({
         data: {
           notes: data.notes,
@@ -65,6 +71,8 @@ class ReceivedCheckService {
           description: `Cheque recebido da agência ${receivedCheck.agency}`,
         },
       });
+
+      return receivedCheck;
     });
   }
 

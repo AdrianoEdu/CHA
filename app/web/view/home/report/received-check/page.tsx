@@ -5,9 +5,10 @@
 
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 import ReportFilterForm from "@/app/web/components/reports/report-filter-form";
+import ComboBox from "@/app/web/components/combobox/combobox";
 import ReportResults, {
   ReportColumn,
   ReportRow,
@@ -22,6 +23,8 @@ import { ReceivedCheckDTO } from "@/app/web/dto/receive-check.dto";
 import { bankService } from "@/app/web/services/bankService/bankService";
 import { customerService } from "@/app/web/services/customerService/customerService";
 import { receiveCheckService } from "@/app/web/services/receiveCheckService/receiveCheckService";
+import type { QuickCreateTarget } from "@/app/web/context/quick-create-context";
+import { useRefreshOnDataChange } from "@/app/web/utils/data-changes";
 import {
   createReportDateFilter,
   formatReportCurrency,
@@ -76,39 +79,54 @@ export default function ReceivedCheckReportPage() {
     [startDate, endDate],
   );
 
-  useEffect(() => {
-    let active = true;
+  const loadOptions = useCallback(async () => {
+    setIsLoadingOptions(true);
 
-    Promise.all([
-      bankService.findAll({
-        all: true,
-        take: 1000,
-        orderBy: { name: "asc" },
-      }),
-      customerService.findAll({
-        all: true,
-        take: 1000,
-        orderBy: { name: "asc" },
-      }),
-    ])
-      .then(([bankResult, customerResult]) => {
-        if (!active) return;
-        setBanks(bankResult.banks);
-        setCustomers(customerResult.customers);
-      })
-      .catch((error) => {
-        console.error("Erro ao carregar filtros do relatório de cheques:", error);
-        toast.error(ReportKey.messages.loadBanksError);
-        toast.error(ReportKey.messages.loadCustomersError);
-      })
-      .finally(() => {
-        if (active) setIsLoadingOptions(false);
-      });
+    try {
+      const [bankResult, customerResult] = await Promise.all([
+        bankService.findAll({
+          all: true,
+          take: 1000,
+          orderBy: { name: "asc" },
+        }),
+        customerService.findAll({
+          all: true,
+          take: 1000,
+          orderBy: { name: "asc" },
+        }),
+      ]);
 
-    return () => {
-      active = false;
-    };
+      setBanks(bankResult.banks);
+      setCustomers(customerResult.customers);
+    } catch (error) {
+      console.error("Erro ao carregar filtros do relatório de cheques:", error);
+      toast.error(ReportKey.messages.loadBanksError);
+      toast.error(ReportKey.messages.loadCustomersError);
+    } finally {
+      setIsLoadingOptions(false);
+    }
   }, []);
+
+  useEffect(() => {
+    void loadOptions();
+  }, [loadOptions]);
+
+  useRefreshOnDataChange("bank", loadOptions, "quick-create");
+  useRefreshOnDataChange("customer", loadOptions, "quick-create");
+
+  const bankQuickCreateTarget: QuickCreateTarget = {
+    entity: "bank",
+    onCreated: (result) => {
+      if (result.entity === "bank") setBankId(result.item.id);
+    },
+  };
+
+  const customerQuickCreateTarget: QuickCreateTarget = {
+    entity: "customer",
+    onCreated: (result) => {
+      if (result.entity === "customer") setCustomerId(result.item.id);
+    },
+  };
 
   const handleGenerateReport = async () => {
     setIsLoadingReport(true);
@@ -194,36 +212,32 @@ export default function ReceivedCheckReportPage() {
       >
         <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
           {ReportKey.filters.bank}
-          <select
-            value={bankId}
-            onChange={(event) => setBankId(event.target.value)}
+          <ComboBox<GetBankDto>
+            valueKey="id"
+            labelKey="name"
+            options={banks}
+            selected={banks.find((bank) => bank.id === bankId)}
+            onSelectOption={(bank) => setBankId(bank?.id ?? "")}
+            quickCreateTarget={bankQuickCreateTarget}
             disabled={isLoadingOptions}
+            placeholder={ReportKey.filters.selectBank}
             className="h-10 rounded-md border border-gray-300 bg-white px-3 font-normal"
-          >
-            <option value="">{ReportKey.filters.selectBank}</option>
-            {banks.map((bank) => (
-              <option key={bank.id} value={bank.id}>
-                {bank.name}
-              </option>
-            ))}
-          </select>
+          />
         </label>
 
         <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
           {ReportKey.filters.customer}
-          <select
-            value={customerId}
-            onChange={(event) => setCustomerId(event.target.value)}
+          <ComboBox<GetCustomerDto>
+            valueKey="id"
+            labelKey="name"
+            options={customers}
+            selected={customers.find((customer) => customer.id === customerId)}
+            onSelectOption={(customer) => setCustomerId(customer?.id ?? "")}
+            quickCreateTarget={customerQuickCreateTarget}
             disabled={isLoadingOptions}
+            placeholder={ReportKey.filters.selectCustomer}
             className="h-10 rounded-md border border-gray-300 bg-white px-3 font-normal"
-          >
-            <option value="">{ReportKey.filters.selectCustomer}</option>
-            {customers.map((customer) => (
-              <option key={customer.id} value={customer.id}>
-                {customer.name}
-              </option>
-            ))}
-          </select>
+          />
         </label>
 
         <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">

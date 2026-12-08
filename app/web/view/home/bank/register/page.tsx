@@ -18,6 +18,7 @@ import { useAuth } from "@/app/web/providers/AuthProvider";
 import { useModal } from "@/app/web/providers/ModalProvider";
 import { bankService } from "@/app/web/services/bankService/bankService";
 import { handleGenericFilter } from "@/app/web/utils/filters";
+import { useRefreshOnDataChange } from "@/app/web/utils/data-changes";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 
@@ -154,6 +155,18 @@ export default function BankScreen() {
     setCurrentPage(1);
     setFilter(name.trim());
   };
+
+  useRefreshOnDataChange(
+    "bank",
+    async () => {
+      if (filter) {
+        await handleFilterBank(currentPage);
+      } else {
+        await handleFindBanks(currentPage);
+      }
+    },
+    "quick-create",
+  );
 
   const getColumns = (): TableColumn<GetBankDto>[] => {
     const columns: TableColumn<GetBankDto>[] = [

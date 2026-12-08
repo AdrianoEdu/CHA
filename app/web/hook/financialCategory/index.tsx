@@ -8,6 +8,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { GetFinancialCategoryDto } from "../../dto/financial.dto";
 import { financialCategoryService } from "../../services/financialCategoryService/financialCategoryService";
+import { useRefreshOnDataChange } from "../../utils/data-changes";
 
 const takeFinancialCategories = 100;
 
@@ -80,6 +81,12 @@ export default function useFinancialCategories() {
     subscribe,
     getSnapshot,
     getServerSnapshot,
+  );
+
+  useRefreshOnDataChange(
+    "financial-category",
+    refetchFinancialCategories,
+    "mutation",
   );
 
   useEffect(() => {

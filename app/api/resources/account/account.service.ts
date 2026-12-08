@@ -20,7 +20,10 @@ class AccountService {
   private databaseService = databaseService;
 
   async create(data: CreateAccountDto) {
-    return this.databaseService.account.create({ data });
+    return this.databaseService.account.create({
+      data,
+      include: { bank: true },
+    });
   }
 
   async update(data: UpdateAccountDto): Promise<void> {

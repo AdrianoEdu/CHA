@@ -6,6 +6,7 @@
 import {
   CreateFinancialCategoryDto,
   FinancialCategoryParams,
+  GetFinancialCategoryDto,
   GetFinancialCategoryParamsDto,
   UpdateFinancialCategoryDto,
 } from "../../dto/financial.dto";
@@ -26,7 +27,7 @@ class FinancialCategoryService {
   }
 
   create(data: CreateFinancialCategoryDto) {
-    return requestService.post<CreateFinancialCategoryDto, void>(
+    return requestService.post<CreateFinancialCategoryDto, GetFinancialCategoryDto>(
       this.url,
       data,
     );

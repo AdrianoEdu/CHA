@@ -6,6 +6,7 @@
 import {
   CreateAccountDto,
   AccountParams,
+  GetAccountDto,
   GetAccountParamsDto,
   UpdateAccountDto,
 } from "../../dto/account.dto";
@@ -19,7 +20,7 @@ class AccountService {
   }
 
   create(data: CreateAccountDto) {
-    return requestService.post(this.url, data);
+    return requestService.post<CreateAccountDto, GetAccountDto>(this.url, data);
   }
 
   update(data: UpdateAccountDto) {

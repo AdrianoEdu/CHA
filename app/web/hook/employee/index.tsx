@@ -8,6 +8,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { employeeService } from "../../services/employeeService/employeeService";
+import { useRefreshOnDataChange } from "../../utils/data-changes";
 import { EmployeeDto } from "../../dto/employee.dto";
 
 const takeEmployees = 100;
@@ -82,6 +83,8 @@ export default function useEmployees() {
     getSnapshot,
     getServerSnapshot,
   );
+
+  useRefreshOnDataChange("employee", refetchEmployees, "mutation");
 
   useEffect(() => {
     if (!loaded && !request) {

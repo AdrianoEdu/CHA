@@ -40,6 +40,7 @@ import {
 import useCustomers from "@/app/web/hook/customer";
 import useFinancialCategories from "@/app/web/hook/financialCategory";
 import useBanks from "@/app/web/hook/bank";
+import type { QuickCreateTarget } from "@/app/web/context/quick-create-context";
 
 export type UpsertFinancialEntryModalProps = {
   onClose: () => void;
@@ -178,7 +179,7 @@ export function UpsertFinancialEntryModal({
         list: agencies ?? [],
       })),
     );
-  }, []);
+  }, [banks]);
 
   const handleGetCustomerList = useCallback(
     async (): Promise<void> => {
@@ -196,7 +197,7 @@ export function UpsertFinancialEntryModal({
         );
       }
     },
-    [data?.customer?.id],
+    [customers, data?.customer?.id],
   );
 
   const handleGetFinancialCategoryList = useCallback(
@@ -221,7 +222,7 @@ export function UpsertFinancialEntryModal({
         );
       }
     },
-    [accountType, data?.financialCategory?.id],
+    [accountType, data?.financialCategory?.id, financialCategories],
   );
 
   useEffect(() => {
@@ -334,6 +335,44 @@ export function UpsertFinancialEntryModal({
     handleSetReceivedCheck({
       agency: option?.name,
     });
+  };
+
+  const financialCategoryQuickCreateTarget: QuickCreateTarget = {
+    entity: "financial-category",
+    onCreated: (result) => {
+      if (result.entity === "financial-category") {
+        handleSetSelectFinancialEntryOption({
+          id: result.item.id,
+          label: result.item.name,
+          value: result.item.financialFlowType,
+        });
+      }
+    },
+  };
+
+  const customerQuickCreateTarget: QuickCreateTarget = {
+    entity: "customer",
+    onCreated: (result) => {
+      if (result.entity === "customer") {
+        handleSetSelectCustomerOption({
+          id: result.item.id,
+          label: result.item.name,
+        });
+      }
+    },
+  };
+
+  const bankQuickCreateTarget: QuickCreateTarget = {
+    entity: "bank",
+    onCreated: (result) => {
+      if (result.entity === "bank") {
+        handleSelectBank({
+          id: result.item.id,
+          name: result.item.name,
+          list: result.item.agencies,
+        });
+      }
+    },
   };
 
   const handleValueChange = (
@@ -472,6 +511,7 @@ export function UpsertFinancialEntryModal({
             name={fields.category}
             disabled={loading}
             onSelectOption={handleSetSelectFinancialEntryOption}
+            quickCreateTarget={financialCategoryQuickCreateTarget}
           />
 
           {isIncome && (
@@ -485,6 +525,7 @@ export function UpsertFinancialEntryModal({
                   name={fields.customer}
                   disabled={loading}
                   onSelectOption={handleSetSelectCustomerOption}
+                  quickCreateTarget={customerQuickCreateTarget}
                 />
               </div>
 
@@ -499,6 +540,7 @@ export function UpsertFinancialEntryModal({
                       placeholder={FinancialEntryFormKey.selectBank}
                       disabled={loading}
                       onSelectOption={handleSelectBank}
+                      quickCreateTarget={bankQuickCreateTarget}
                     />
                   </div>
 
