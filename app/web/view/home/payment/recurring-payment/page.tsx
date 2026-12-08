@@ -20,11 +20,13 @@ import { recurringPaymentService } from "@/app/web/services/recurringPaymentServ
 import { handleGenericFilter } from "@/app/web/utils/filters";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
+import { i18n } from "@/app/web/constants/i18n";
 
 let oldRecurringPayment: GetRecurringPaymentDto[] = [];
 
 let countRecurringPayment = 0;
 const takeRecurringPayment = 20;
+const RecurringPaymentKey = i18n["Pt-Br"].Screen.RecurringPayments;
 
 type GetColumnsProps = {
   handleRemove: (id: string) => void;
@@ -35,16 +37,16 @@ const getColumns = ({
   handleEdit,
   handleRemove,
 }: GetColumnsProps): TableColumn<GetRecurringPaymentDto>[] => [
-  { label: "Criado em", accessor: "createdAt" },
-  { label: "Nome", accessor: "name" },
+  { label: RecurringPaymentKey.columns.createdAt, accessor: "createdAt" },
+  { label: RecurringPaymentKey.columns.name, accessor: "name" },
   {
-    label: "Destinatário",
+    label: RecurringPaymentKey.columns.recipient,
     render: (row) => {
       return row?.employee?.name ?? "";
     },
   },
   {
-    label: "Ações",
+    label: RecurringPaymentKey.columns.actions,
     isAction: true,
     render: (row) => {
       return (
@@ -110,9 +112,9 @@ export default function ReceiveCheck() {
     try {
       await recurringPaymentService.create(data);
       await resetPagination();
-      toast.success("Pagamento recorrente registrado com sucesso");
+      toast.success(RecurringPaymentKey.messages.createSuccess);
     } catch (err) {
-      toast.error("Error ao registar o pagamento recorrente");
+      toast.error(RecurringPaymentKey.messages.createError);
     }
   };
 
@@ -122,9 +124,9 @@ export default function ReceiveCheck() {
     try {
       await recurringPaymentService.update(data);
       await resetPagination();
-      toast.success("Pagamento recorrente atualizado com sucesso");
+      toast.success(RecurringPaymentKey.messages.updateSuccess);
     } catch (err) {
-      toast.error("Error ao atualizar o pagamento recorrente");
+      toast.error(RecurringPaymentKey.messages.updateError);
     }
   };
 
@@ -132,11 +134,11 @@ export default function ReceiveCheck() {
     try {
       await recurringPaymentService.remove(id);
 
-      toast.success("Pagamento recorrente removido com sucesso");
+      toast.success(RecurringPaymentKey.messages.removeSuccess);
 
       resetPagination();
     } catch (err) {
-      toast.error("Erro ao remover o pgamento recorrente");
+      toast.error(RecurringPaymentKey.messages.removeError);
     }
   };
 
@@ -204,7 +206,7 @@ export default function ReceiveCheck() {
         rows={recurringPaymentList}
         take={takeRecurringPayment}
         currentPage={currentPage}
-        title={"Pagamentos recorrentes"}
+        title={RecurringPaymentKey.title}
         onPageChange={setCurrentPage}
         onActionClicked={() => handleOpenModal()}
         countRows={currentCountRecurringPayment}

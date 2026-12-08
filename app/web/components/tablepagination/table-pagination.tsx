@@ -5,6 +5,10 @@
 
 "use client";
 
+import { i18n } from "@/app/web/constants/i18n";
+
+const PaginationKey = i18n["Pt-Br"].Screen.UI.Pagination;
+
 interface TablePaginationProps {
   take: number;
   totalRows: number;
@@ -76,7 +80,7 @@ export default function TablePagination({
     <div className="flex items-center justify-between mt-4 px-2">
       {/* esquerda */}
       <div className="text-sm text-slate-500">
-        Total de registros: {totalRows}
+        {PaginationKey.total} {totalRows}
       </div>
 
       {/* direita */}
@@ -86,7 +90,7 @@ export default function TablePagination({
           disabled={currentPage === 1}
           className="px-3 py-1 rounded-md border border-slate-300 disabled:opacity-50"
         >
-          Anterior
+          {PaginationKey.previous}
         </button>
 
         {pages.map((page, index) => {
@@ -128,7 +132,7 @@ export default function TablePagination({
           disabled={currentPage === totalPages}
           className="px-3 py-1 rounded-md border border-slate-300 disabled:opacity-50"
         >
-          Próxima
+          {PaginationKey.next}
         </button>
       </div>
     </div>

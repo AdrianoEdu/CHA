@@ -28,6 +28,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
 
 const { UpsertEmployee, DeactiveEntity, RemoveEmployee } = i18n["Pt-Br"].Components.Modal;
+const EmployeeScreenKey = i18n["Pt-Br"].Screen.EmployeeScreen;
 
 let countEmployee = 0;
 let oldEmployeeList: EmployeeDto[] = [];
@@ -76,7 +77,7 @@ export default function EmployeeScreen() {
       handleFindEmployees(currentPage);
       closeModal();
     } catch (error) {
-      toast.error(`Erro ao registrar funcionário ${error}`);
+      toast.error(`${EmployeeScreenKey.registerError} ${error}`);
     }
   };
 
@@ -89,7 +90,7 @@ export default function EmployeeScreen() {
       toast.success(UpsertEmployee.successUpdateEmployee);
       closeModal();
     } catch (error) {
-      toast.error("Erro ao atualizar registro do funcionário");
+      toast.error(EmployeeScreenKey.updateError);
     }
   };
 
@@ -224,13 +225,16 @@ export default function EmployeeScreen() {
 
   const getColumns = (): TableColumn<EmployeeDto>[] => {
     const columns: TableColumn<EmployeeDto>[] = [
-      { label: "Data de admissão", accessor: "createdAt" },
-      { label: "Nome", accessor: "name" },
-      { label: "Documento", accessor: "document" },
-      { label: "Data de nascimento", accessor: "dateOfBirth" },
+      { label: EmployeeScreenKey.columns.hireDate, accessor: "createdAt" },
+      { label: EmployeeScreenKey.columns.name, accessor: "name" },
+      { label: EmployeeScreenKey.columns.document, accessor: "document" },
+      { label: EmployeeScreenKey.columns.birthDate, accessor: "dateOfBirth" },
       {
-        label: "Ativo",
-        render: (row) => (row.isActive ? "Sim" : "Não"),
+        label: EmployeeScreenKey.columns.active,
+        render: (row) =>
+          row.isActive
+            ? i18n["Pt-Br"].Screen.UI.YesNo.yes
+            : i18n["Pt-Br"].Screen.UI.YesNo.no,
       },
       {
         label: "Cargo",
@@ -240,7 +244,7 @@ export default function EmployeeScreen() {
 
     if (isAdmin)
       columns.push({
-        label: "Ações",
+        label: EmployeeScreenKey.columns.actions,
         isAction: true,
         render: (row) => {
           return (
@@ -288,7 +292,7 @@ export default function EmployeeScreen() {
         enableFilter
         rows={employeeList}
         take={takeEmployee}
-        title={"Funcionários"}
+        title={EmployeeScreenKey.title}
         columns={getColumns()}
         currentPage={currentPage}
         countRows={currentCountEmployee}

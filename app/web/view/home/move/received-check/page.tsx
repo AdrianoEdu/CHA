@@ -9,6 +9,7 @@ import Button, { ButtonStatusEnum } from "@/app/web/components/button/button";
 import UpsertReceivedCheckModal from "@/app/web/components/modal/upsert-received-check/upsert-received-check";
 import Table, { TableColumn } from "@/app/web/components/table/table";
 import { ReceivedCheckStatus } from "@/app/web/constants/enum";
+import { i18n } from "@/app/web/constants/i18n";
 import {
   CreateReceivedCheckDTO,
   ReceivedCheckDTO,
@@ -26,6 +27,7 @@ let oldReceiveChecks: ReceivedCheckDTO[] = [];
 
 let countReceivedCheck = 0;
 const takeReceivedCheck = 20;
+const ReceivedChecksKey = i18n["Pt-Br"].Screen.ReceivedChecks;
 
 type GetColumnsProps = {
   handleRemove: (id: string) => void;
@@ -36,31 +38,31 @@ const getColumns = ({
   handleEdit,
   handleRemove,
 }: GetColumnsProps): TableColumn<ReceivedCheckDTO>[] => [
-    { label: "Criado em", accessor: "createdAt" },
-    { label: "Nome do cliente", accessor: "customer.name" },
-    { label: "Banco", accessor: "bank.name" },
+    { label: ReceivedChecksKey.columns.createdAt, accessor: "createdAt" },
+    { label: ReceivedChecksKey.columns.customer, accessor: "customer.name" },
+    { label: ReceivedChecksKey.columns.bank, accessor: "bank.name" },
     {
-      label: "Agência",
+      label: ReceivedChecksKey.columns.agency,
       accessor: "agency",
       render(row) {
         return row.agency;
       },
     },
-    { label: "Cheque", accessor: "checkNumber" },
-    { label: "Bom para", accessor: "goodForAt" },
+    { label: ReceivedChecksKey.columns.check, accessor: "checkNumber" },
+    { label: ReceivedChecksKey.columns.goodFor, accessor: "goodForAt" },
     {
-      label: "Valor",
+      label: ReceivedChecksKey.columns.amount,
       accessor: "amount",
       render: (row) => `R$ ${row.amount?.toFixed(2) ?? 0}`,
     },
     {
-      label: "Status",
+      label: ReceivedChecksKey.columns.status,
       accessor: "status",
       render: (row) => {
         const statusMap: Record<ReceivedCheckStatus, string> = {
-          RECEIVED: "Recebido",
-          FINALIZED: "Finalizado",
-          CANCELLED: "Cancelado",
+          RECEIVED: ReceivedChecksKey.status.RECEIVED,
+          FINALIZED: ReceivedChecksKey.status.FINALIZED,
+          CANCELLED: ReceivedChecksKey.status.CANCELLED,
         };
 
         const colorMap: Record<ReceivedCheckStatus, string> = {
@@ -80,7 +82,7 @@ const getColumns = ({
       },
     },
     {
-      label: "Ações",
+      label: ReceivedChecksKey.columns.actions,
       isAction: true,
       render: (row) => {
         return (
@@ -165,9 +167,9 @@ export default function ReceiveCheck() {
   ): Promise<void> => {
     try {
       await receiveCheckService.create(data);
-      toast.success("Cheque registrado com sucesso");
+      toast.success(ReceivedChecksKey.messages.createSuccess);
     } catch (err) {
-      toast.error("Error ao registar o cheque");
+      toast.error(ReceivedChecksKey.messages.createError);
     } finally {
       await resetPagination();
     }
@@ -179,18 +181,18 @@ export default function ReceiveCheck() {
     try {
       await receiveCheckService.update(data);
       await resetPagination();
-      toast.success("Cheque atualizado com sucesso");
+      toast.success(ReceivedChecksKey.messages.updateSuccess);
     } catch (err) {
-      toast.error("Error ao atualizar o cheque");
+      toast.error(ReceivedChecksKey.messages.updateError);
     }
   };
 
   const handleOnRemove = async (id: string): Promise<void> => {
     try {
       await receiveCheckService.remove(id);
-      toast.success("Cheque recebido cancelado com sucesso");
+      toast.success(ReceivedChecksKey.messages.removeSuccess);
     } catch (err) {
-      toast.error("Erro ao cancelar cheque");
+      toast.error(ReceivedChecksKey.messages.removeError);
     } finally {
       await resetPagination();
     }
@@ -261,7 +263,7 @@ export default function ReceiveCheck() {
         rows={receivedCheckList}
         take={takeReceivedCheck}
         currentPage={currentPage}
-        title={"Cheques recebidos"}
+        title={ReceivedChecksKey.title}
         onPageChange={setCurrentPage}
         onActionClicked={() => handleOpenModal()}
         countRows={currentCountReceivedChecks}

@@ -17,6 +17,9 @@ import ComboBoxIcon, { ComboBoxIconOption } from "../../ComboboxIcon/ComboboxIco
 import useCustomers from "@/app/web/hook/customer";
 import useFinancialCategories from "@/app/web/hook/financialCategory";
 import useEmployees from "@/app/web/hook/employee";
+import { i18n } from "@/app/web/constants/i18n";
+
+const PaymentModalKey = i18n["Pt-Br"].Screen.UI.Forms.Payment;
 
 type SelectOption = {
   id: string;
@@ -33,14 +36,14 @@ interface PaymentModalProps {
 const recipientOptions: ComboBoxIconOption[] = [
   {
     value: RecipientTypeEnum.EMPLOYEE,
-    label: "Funcionário",
-    description: "Pagamento destinado a um funcionário",
+    label: PaymentModalKey.recipientEmployee,
+    description: PaymentModalKey.recipientEmployeeDescription,
     icon: <UsersIcon />,
   },
   {
     value: RecipientTypeEnum.CUSTOMER,
-    label: "Cliente",
-    description: "Pagamento associado a um cliente",
+    label: PaymentModalKey.recipientCustomer,
+    description: PaymentModalKey.recipientCustomerDescription,
     icon: <UsersIcon />,
   },
 ];
@@ -240,7 +243,7 @@ export default function UpsertPaymentModal({
     return (
       <div className="flex flex-col flex-1 justify-center items-center">
         <div className="w-10 h-10 border-4 border-gray-300 border-t-blue-500 rounded-full animate-spin mb-4" />
-        <p className="text-gray-700 font-medium">Carregando...</p>
+        <p className="text-gray-700 font-medium">{i18n["Pt-Br"].Screen.UI.Loading}</p>
       </div>
     );
   }
@@ -251,7 +254,7 @@ export default function UpsertPaymentModal({
         }`}
     >
       <h2 className="text-lg font-semibold">
-        {isEdit ? "Atualizar pagamento" : "Registrar pagamento"}
+        {isEdit ? PaymentModalKey.updateTitle : PaymentModalKey.registerTitle}
       </h2>
 
       <Input
@@ -259,7 +262,7 @@ export default function UpsertPaymentModal({
         onChange={handleSetName}
         inputType={InputType.Text}
         value={paymentList.name}
-        name="Informe o motivo do pagamento"
+        name={PaymentModalKey.reason}
       />
 
       <Input
@@ -269,7 +272,7 @@ export default function UpsertPaymentModal({
         showCalendar={showCalendar}
         value={paymentList.dueDate}
         onValueChange={handleSetDueDate}
-        name="Selecione a data de vencimento"
+        name={PaymentModalKey.dueDate}
         onCalendarVisibilityChange={setShowCalendar}
       />
 
@@ -280,7 +283,7 @@ export default function UpsertPaymentModal({
         showCalendar={showCalendar}
         value={paymentList.paidAt}
         onValueChange={handleSetPaidAt}
-        name="Selecione a data de pagamento"
+        name={PaymentModalKey.paidAt}
         onCalendarVisibilityChange={setShowCalendar}
       />
 
@@ -291,15 +294,15 @@ export default function UpsertPaymentModal({
           ({ id }) => id === paymentList.financialCategoryId,
         )}
         options={optionsFinancialCategory}
-        name="Selecione a categoria financeira"
+        name={PaymentModalKey.financialCategory}
         onSelectOption={handleSelectFinancialCategory}
       />
 
       <div className="flex flex-row w-full h-[0.25] bg-gray-300" />
 
       <ComboBoxIcon
-        name="Destinatário do pagamento"
-        description="Selecione quem está associado ao pagamento"
+        name={PaymentModalKey.recipient}
+        description={PaymentModalKey.recipientDescription}
         icon={<UsersIcon />}
         value={recipientType}
         options={recipientOptions}
@@ -311,7 +314,7 @@ export default function UpsertPaymentModal({
           valueKey="id"
           labelKey="name"
           options={optionEmployee}
-          name="Selecione o funcionário"
+          name={PaymentModalKey.employee}
           onSelectOption={handleSelectEmployee}
           selected={optionEmployee.find(
             ({ id }) => id === paymentList.employeeId,
@@ -324,7 +327,7 @@ export default function UpsertPaymentModal({
           valueKey="id"
           labelKey="name"
           options={optionCustomer}
-          name="Selecione o cliente"
+          name={PaymentModalKey.customer}
           onSelectOption={handleSelectCustomer}
           selected={optionCustomer.find(
             ({ id }) => id === paymentList.customerId,
@@ -335,7 +338,7 @@ export default function UpsertPaymentModal({
       <Input
         type="number"
         className="flex-1"
-        name="Insira o valor"
+        name={PaymentModalKey.amount}
         value={paymentList.amount}
         inputType={InputType.Number}
         onChange={handleSetAmount}
@@ -351,7 +354,7 @@ export default function UpsertPaymentModal({
         <Button
           className="px-4 py-2"
           onClick={handleUpsertPayment}
-          text={isEdit ? "Atualizar" : "Confirmar"}
+          text={isEdit ? i18n["Pt-Br"].Components.Modal.Generic.update : i18n["Pt-Br"].Components.Modal.Generic.confirm}
           status={isEdit ? ButtonStatusEnum.UPDATE : ButtonStatusEnum.CONFIRM}
         />
       </div>

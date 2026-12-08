@@ -27,12 +27,13 @@ import { CreateCashBookDto, UpdateCashBookDto } from "@/app/web/dto/cash-book.dt
 const takeCashBook = 20;
 
 const { UpsertCashBook } = i18n["Pt-Br"].Components.Modal;
+const CashBookKey = i18n["Pt-Br"].Screen.CashBook;
 
 function FloatingButton({ onClick }: { onClick: () => void }) {
   return (
     <button
       onClick={onClick}
-      title="Adicionar movimentação"
+      title={CashBookKey.addMovement}
       className="
         fixed
         bottom-6
@@ -148,10 +149,10 @@ export default function CashBookPage() {
       });
 
 
-      toast.success("Extrato registrado com sucesso!");
+      toast.success(CashBookKey.registerSuccess);
       closeModal();
     } catch (err) {
-      toast.error("Houve um erro ao registrar o extrato.");
+      toast.error(CashBookKey.registerError);
     } finally {
       await handleRefreshCashBook();
     }
@@ -162,10 +163,10 @@ export default function CashBookPage() {
   ): Promise<void> => {
     try {
       await cashBookService.update(data);
-      toast.success("Extrato atualizado com sucesso!");
+      toast.success(CashBookKey.updateSuccess);
       closeModal();
     } catch (error) {
-      toast.error("Houve um erro ao atualizar o extrato, tente mais tarde.");
+      toast.error(CashBookKey.updateError);
     } finally {
       await handleRefreshCashBook();
     }
@@ -194,8 +195,8 @@ export default function CashBookPage() {
       <div className="mx-auto max-w-6xl">
         <div ref={headerRef}>
           <Header
-            headerTitle="Livro Caixa"
-            buttonTitle="Adicionar extrato"
+            headerTitle={CashBookKey.title}
+            buttonTitle={CashBookKey.addStatement}
             onClick={() => handleNewStatement()}
             balanceData={account?.balance ?? 0}
           />

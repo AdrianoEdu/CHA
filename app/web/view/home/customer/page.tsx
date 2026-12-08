@@ -222,7 +222,10 @@ export default function Customer() {
       {
         label: TableKey.columns.active,
         accessor: "isActive",
-        render: (row) => (row.isActive ? "Sim" : "Não"),
+        render: (row) =>
+          row.isActive
+            ? i18n["Pt-Br"].Screen.UI.YesNo.yes
+            : i18n["Pt-Br"].Screen.UI.YesNo.no,
       },
     ];
 

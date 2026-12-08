@@ -23,6 +23,9 @@ import CheckBox from "../../checkbox/checkbox";
 import { TransactionStatus } from "@/app/web/constants/enum";
 import useCustomers from "@/app/web/hook/customer";
 import useFinancialCategories from "@/app/web/hook/financialCategory";
+import { i18n } from "@/app/web/constants/i18n";
+
+const TransactionKey = i18n["Pt-Br"].Screen.UI.Forms.Transaction;
 
 interface CheckUsageModalProps {
   onClose: () => void;
@@ -209,7 +212,7 @@ export function UpsertTransaction({
     return (
       <div className="flex flex-col flex-1 justify-center items-center">
         <div className="w-10 h-10 border-4 border-gray-300 border-t-blue-500 rounded-full animate-spin mb-4" />
-        <p className="text-gray-700 font-medium">Carregando...</p>
+        <p className="text-gray-700 font-medium">{i18n["Pt-Br"].Screen.UI.Loading}</p>
       </div>
     );
   }
@@ -218,7 +221,7 @@ export function UpsertTransaction({
     <div className="flex flex-col p-6 space-y-2 gap-4">
       <Input
         value={data.amount}
-        name="Valor da transação"
+        name={TransactionKey.amount}
         inputType={InputType.Money}
         onChange={handleSetAmountValue}
       />
@@ -228,7 +231,7 @@ export function UpsertTransaction({
         labelKey="name"
         options={financialCategoryList}
         selected={financialCategoryOption}
-        label="Selecionar a categoria financeira"
+        label={TransactionKey.financialCategory}
         onSelectOption={handleSelectFinancialCategory}
       />
 
@@ -237,12 +240,12 @@ export function UpsertTransaction({
         labelKey="name"
         options={customerList}
         selected={customerOption}
-        label="Selecionar o cliente:"
+        label={TransactionKey.customer}
         onSelectOption={handleSelectCustomerOption}
       />
 
       <Input
-        name="Data de vencimento"
+        name={TransactionKey.dueDate}
         inputType={InputType.Date}
         value={data.dueDate}
         onChange={handleSetDueDate}
@@ -250,20 +253,20 @@ export function UpsertTransaction({
 
       <CheckBox
         status={flag}
-        text="Pagamento efetuado"
+        text={TransactionKey.paid}
         onPress={() => setFlag((prev) => !prev)}
       />
 
       <div className="flex justify-end gap-2 pt-4">
         <Button
-          text="Cancelar"
+          text={i18n["Pt-Br"].Components.Modal.Generic.cancel}
           onClick={onClose}
           status={ButtonStatusEnum.CANCEL}
         />
 
         <Button
           onClick={handleSubmit}
-          text={editData ? "Atualizar" : "Registrar"}
+          text={editData ? i18n["Pt-Br"].Components.Modal.Generic.update : i18n["Pt-Br"].Components.Modal.Generic.register}
           status={editData ? ButtonStatusEnum.UPDATE : ButtonStatusEnum.CONFIRM}
         />
       </div>

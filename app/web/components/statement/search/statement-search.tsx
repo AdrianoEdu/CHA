@@ -7,8 +7,10 @@
 
 import { ChangeEvent, useRef, useState } from "react";
 import { SearchComponentProps } from "./type";
+import { i18n } from "@/app/web/constants/i18n";
 
 const DEBOUNCE_TIME = 500;
+const StatementKey = i18n["Pt-Br"].Screen.UI.Statement;
 
 export function SearchComponent({ onChange }: SearchComponentProps) {
   const [search, setSearch] = useState("");
@@ -42,7 +44,7 @@ export function SearchComponent({ onChange }: SearchComponentProps) {
       <input
         value={search}
         onChange={handleOnChangeText}
-        placeholder="Pesquisar movimentação..."
+        placeholder={StatementKey.search}
         className="
           w-full
           rounded-lg

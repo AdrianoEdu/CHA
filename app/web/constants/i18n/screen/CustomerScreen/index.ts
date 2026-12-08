@@ -16,7 +16,7 @@ export const SCREEN_I18N_CUSTOMER_SCREEN = {
       cnpj: 'CNPJ',
       active: 'Ativo?',
       actions: 'Ações',
-    }
+    },
   },
   register: {
     title: 'Novo cliente',
@@ -27,7 +27,7 @@ export const SCREEN_I18N_CUSTOMER_SCREEN = {
     customerCode: 'Inserir código do cliente',
     phone: 'Inserir o telefone',
     email: 'Inserir o email',
-    address: 'Inserir o endereço',
+    address: 'Inserir endereço:',
     CNPJ: "Informe o CNPJ",
     CPF: "Informe o CPF",
   },

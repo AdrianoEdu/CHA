@@ -70,6 +70,7 @@ type FinancialEntryForm = {
 const { cancel, register, update } = i18n["Pt-Br"].Components.Modal.Generic;
 const { fields, messages } =
   i18n["Pt-Br"].Components.Modal.UpsertFinancialEntryModal;
+const FinancialEntryFormKey = i18n["Pt-Br"].Screen.UI.Forms.FinancialEntry;
 
 const initialFormData: FinancialEntryForm = {
   value: 0,
@@ -378,7 +379,7 @@ export function UpsertFinancialEntryModal({
     }
 
     if (isPaymentCheck && receivedCheckIds.length === 0) {
-      setFormError("Selecione pelo menos um cheque para realizar o pagamento.");
+      setFormError(FinancialEntryFormKey.paymentCheckRequired);
       return;
     }
 
@@ -495,7 +496,7 @@ export function UpsertFinancialEntryModal({
                       labelKey="name"
                       options={bankOptions}
                       selected={selectBankOption}
-                      placeholder="Selecione o banco..."
+                      placeholder={FinancialEntryFormKey.selectBank}
                       disabled={loading}
                       onSelectOption={handleSelectBank}
                     />
@@ -509,7 +510,7 @@ export function UpsertFinancialEntryModal({
                       options={agencyOptions}
                       disabled={loading || !selectBankOption}
                       onSelectOption={handleSelectAgency}
-                      placeholder="Selecione a agência..."
+                      placeholder={FinancialEntryFormKey.selectAgency}
                     />
                   </div>
 
@@ -524,7 +525,7 @@ export function UpsertFinancialEntryModal({
                         })
                       }
                       value={receivedCheck?.checkNumber}
-                      name="Insira o número do cheque"
+                      name={FinancialEntryFormKey.checkNumber}
                     />
                   </div>
 
@@ -535,7 +536,7 @@ export function UpsertFinancialEntryModal({
                       showCalendar={showCalendar}
                       value={receivedCheck?.goodForAt}
                       onValueChange={handleSetGoodForAt}
-                      name="Selecione a data do bom para"
+                      name={FinancialEntryFormKey.goodForDate}
                       onCalendarVisibilityChange={setShowCalendar}
                     />
                   </div>
@@ -550,7 +551,7 @@ export function UpsertFinancialEntryModal({
                         })
                       }
                       value={receivedCheck?.amount}
-                      name="Insira o valor do cheque"
+                      name={FinancialEntryFormKey.checkAmount}
                     />
                   </div>
 
@@ -559,7 +560,7 @@ export function UpsertFinancialEntryModal({
                       className="w-full"
                       value={receivedCheck?.notes}
                       inputType={InputType.Annotation}
-                      name="Anotação de recebimento de cheque"
+                      name={FinancialEntryFormKey.checkNotes}
                       onChange={(event) =>
                         handleSetReceivedCheck({
                           notes: event.target.value,

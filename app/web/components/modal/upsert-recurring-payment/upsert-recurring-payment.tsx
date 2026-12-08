@@ -81,11 +81,11 @@ const dueDateTypeOptions: SelectOption[] = [
 const adjustmentOptions: SelectOption[] = [
   {
     id: BusinessDayAdjustment.PREVIOUS,
-    name: "Antecipar para o dia útil anterior",
+    name: i18n["Pt-Br"].Screen.UI.Forms.RecurringPayment.adjustmentPrevious,
   },
   {
     id: BusinessDayAdjustment.NEXT,
-    name: "Adiar para o próximo dia útil",
+    name: i18n["Pt-Br"].Screen.UI.Forms.RecurringPayment.adjustmentNext,
   },
 ];
 
@@ -93,6 +93,8 @@ const initialFormData: RecurringPaymentFormData = {
   name: "",
   dueDateType: RecurringPaymentDateType.FIXED_DAY,
 };
+const RecurringPaymentKey = i18n["Pt-Br"].Screen.UI.Forms.RecurringPayment;
+const GenericModalKey = i18n["Pt-Br"].Components.Modal.Generic;
 
 export default function UpsertRecurringPaymentModal({
   data,
@@ -166,7 +168,7 @@ export default function UpsertRecurringPaymentModal({
       setEmployeeOptions(options);
     } catch {
       setEmployeeLoadError(
-        "Não foi possível carregar os funcionários. Tente novamente.",
+        RecurringPaymentKey.loadEmployeesError,
       );
     } finally {
       setLoadingEmployees(false);
@@ -256,12 +258,12 @@ export default function UpsertRecurringPaymentModal({
     const name = formData.name.trim();
 
     if (!name) {
-      setFormError("Informe o nome da recorrência.");
+      setFormError(RecurringPaymentKey.nameRequired);
       return;
     }
 
     if (isEmployee && !formData.employeeId) {
-      setFormError("Selecione o funcionário.");
+      setFormError(RecurringPaymentKey.employeeRequired);
       return;
     }
 
@@ -274,7 +276,7 @@ export default function UpsertRecurringPaymentModal({
         dueDay < 1 ||
         dueDay > 31
       ) {
-        setFormError("Informe um dia de vencimento entre 1 e 31.");
+        setFormError(RecurringPaymentKey.dueDayRequired);
         return;
       }
     }
@@ -308,13 +310,13 @@ export default function UpsertRecurringPaymentModal({
     onRegister(payload);
   };
 
-  let title = "Registrar pagamento recorrente";
-  let submitLabel = "Confirmar";
+  let title = RecurringPaymentKey.registerTitle;
+  let submitLabel = GenericModalKey.confirm;
   let submitStatus = ButtonStatusEnum.CONFIRM;
 
   if (isEdit) {
-    title = "Atualizar pagamento recorrente";
-    submitLabel = "Atualizar";
+    title = RecurringPaymentKey.updateTitle;
+    submitLabel = GenericModalKey.update;
     submitStatus = ButtonStatusEnum.UPDATE;
   }
 
@@ -326,8 +328,7 @@ export default function UpsertRecurringPaymentModal({
         </h2>
 
         <p className="text-sm text-gray-500">
-          Cadastre uma regra para os pagamentos que serão gerados
-          automaticamente.
+          {RecurringPaymentKey.description}
         </p>
       </div>
 
@@ -335,7 +336,7 @@ export default function UpsertRecurringPaymentModal({
         <Input
           className="w-full"
           inputType={InputType.Text}
-          name="Nome da recorrência"
+          name={RecurringPaymentKey.name}
           value={formData.name}
           onChange={handleNameChange}
         />
@@ -352,12 +353,11 @@ export default function UpsertRecurringPaymentModal({
           <div className="flex flex-col gap-1">
             <span className="flex items-center gap-2 text-sm font-medium text-gray-800">
               <UsersIcon />
-              Este pagamento é destinado a um funcionário?
+              {RecurringPaymentKey.employeeQuestion}
             </span>
 
             <span className="text-sm text-gray-500">
-              Marque esta opção para vincular a recorrência a um funcionário.
-              Caso contrário, ela será uma despesa geral.
+              {RecurringPaymentKey.employeeDescription}
             </span>
           </div>
         </label>
@@ -369,14 +369,14 @@ export default function UpsertRecurringPaymentModal({
               labelKey="name"
               options={employeeOptions}
               selected={selectedEmployee}
-              name="Selecione o funcionário"
+              name={RecurringPaymentKey.selectEmployee}
               onSelectOption={handleEmployeeChange}
               disabled={isEmployeeRecurringPayment}
             />
 
             {loadingEmployees && (
               <p className="text-sm text-gray-500">
-                Carregando funcionários...
+                {RecurringPaymentKey.loadingEmployees}
               </p>
             )}
 
@@ -387,7 +387,7 @@ export default function UpsertRecurringPaymentModal({
                 </p>
 
                 <Button
-                  text="Tentar novamente"
+                  text={i18n["Pt-Br"].Screen.UI.Retry}
                   onClick={handleGetEmployees}
                   status={ButtonStatusEnum.UPDATE}
                 />
@@ -401,7 +401,7 @@ export default function UpsertRecurringPaymentModal({
           labelKey="name"
           options={dueDateTypeOptions}
           selected={selectedDueDateType}
-          name="Regra de vencimento"
+          name={RecurringPaymentKey.dueDateRule}
           onSelectOption={handleDueDateTypeChange}
         />
 
@@ -410,7 +410,7 @@ export default function UpsertRecurringPaymentModal({
             <Input
               className="w-full"
               inputType={InputType.Number}
-              name="Dia do vencimento"
+              name={RecurringPaymentKey.dueDay}
               value={formData.dueDay ?? ""}
               onChange={handleDueDayChange}
             />
@@ -420,7 +420,7 @@ export default function UpsertRecurringPaymentModal({
               labelKey="name"
               options={adjustmentOptions}
               selected={selectedAdjustment}
-              name="Quando o vencimento cair em dia não útil"
+              name={RecurringPaymentKey.nonBusinessDay}
               onSelectOption={handleAdjustmentChange}
             />
           </>
@@ -433,12 +433,11 @@ export default function UpsertRecurringPaymentModal({
 
               <div className="flex flex-col gap-1">
                 <p className="text-sm font-medium text-gray-800">
-                  Quinto dia útil
+                  {RecurringPaymentKey.fifthBusinessDay}
                 </p>
 
                 <p className="text-sm text-gray-500">
-                  O vencimento será calculado automaticamente com base no quinto
-                  dia útil de cada mês.
+                  {RecurringPaymentKey.fifthBusinessDayDescription}
                 </p>
               </div>
             </div>
@@ -453,7 +452,7 @@ export default function UpsertRecurringPaymentModal({
 
       <div className="flex justify-end gap-2 border-t border-gray-200 pt-4">
         <Button
-          text="Cancelar"
+          text={GenericModalKey.cancel}
           onClick={onClose}
           status={ButtonStatusEnum.CANCEL}
         />

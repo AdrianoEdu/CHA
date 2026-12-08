@@ -14,6 +14,7 @@ import Input, { InputType } from "@/app/web/components/input/input";
 import { EmployeePositionEnum } from "@/app/web/constants/enum";
 import { Regex } from "@/app/web/constants/regex";
 import { CreateEmployeeDto } from "@/app/web/dto/employee.dto";
+import { i18n } from "@/app/web/constants/i18n";
 import { employeeService } from "@/app/web/services/employeeService/employeeService";
 import {
   GetEmployeePosition,
@@ -93,6 +94,10 @@ const defaultEmployee: CreateEmployeeDto = {
 };
 
 const MAX_LENGTH_CPF = 14;
+const EmployeeRegisterKey = i18n["Pt-Br"].Screen.EmployeeRegister;
+const EmployeeFormKey = i18n["Pt-Br"].Screen.UI.Forms.Employee;
+const UpsertEmployeeKey = i18n["Pt-Br"].Components.Modal.UpsertEmployee;
+const GenericModalKey = i18n["Pt-Br"].Components.Modal.Generic;
 
 export default function RegisterEmployeeScreen(): JSX.Element {
   const [disable, setDisable] = useState(false);
@@ -107,10 +112,10 @@ export default function RegisterEmployeeScreen(): JSX.Element {
   const handleRegisterEmployee = async (): Promise<void> => {
     try {
       await employeeService.create(employee);
-      toast.success("Funcionário registrado com sucesso");
+      toast.success(UpsertEmployeeKey.successRegisterEmployee);
       setEmployee(defaultEmployee);
     } catch (error) {
-      toast.error(`Houve um problema ao registrar o functionário: ${error}`);
+      toast.error(`${EmployeeRegisterKey.registerError} ${error}`);
     }
   };
 
@@ -122,13 +127,13 @@ export default function RegisterEmployeeScreen(): JSX.Element {
 
   return (
     <div>
-      <Header title="Novo funcionário" />
+      <Header title={EmployeeRegisterKey.title} />
 
       <BodyPage>
         <Input
           className="flex-1"
           value={employee.name}
-          label={"Nome do funcionário:"}
+          label={EmployeeRegisterKey.name}
           onChange={(e) =>
             handleSetEmployee({
               name: e.target.value,
@@ -140,7 +145,7 @@ export default function RegisterEmployeeScreen(): JSX.Element {
           className="flex-1"
           inputType={InputType.Date}
           showCalendar={showCalendar}
-          label={"Data de nascimento:"}
+          label={EmployeeFormKey.birthDate}
           value={employee.dateOfBirth}
           onValueChange={(currentDate) => {
             if (currentDate instanceof Date) {
@@ -159,7 +164,7 @@ export default function RegisterEmployeeScreen(): JSX.Element {
           inputType={InputType.CPF}
           maxLength={MAX_LENGTH_CPF}
           onRegexError={handleIsRegexError}
-          label="Documento:"
+          label={EmployeeRegisterKey.document}
           onChange={(e) =>
             handleSetEmployee({
               document: e.target.value,
@@ -168,7 +173,7 @@ export default function RegisterEmployeeScreen(): JSX.Element {
         />
 
         <Input
-          label="Salário:"
+          label={EmployeeFormKey.salary}
           className="flex-1"
           value={employee.salary}
           regex={Regex.onlyNumbers}
@@ -190,7 +195,7 @@ export default function RegisterEmployeeScreen(): JSX.Element {
         <ComboBox
           valueKey="id"
           labelKey="name"
-          label="Cargo:"
+          label={EmployeeRegisterKey.position}
           selected={{
             id: employee.employeePositionId,
             name: GetEmployeePosition[
@@ -205,7 +210,7 @@ export default function RegisterEmployeeScreen(): JSX.Element {
 
         <Footer>
           <Button
-            text="Registrar"
+            text={GenericModalKey.register}
             onClick={handleRegisterEmployee}
             disabled={disable || !formStatus}
           />

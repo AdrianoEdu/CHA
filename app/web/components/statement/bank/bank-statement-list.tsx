@@ -1,11 +1,18 @@
+// Copyright (c) 2026-12-08
+// Contabilidade H. Alvarenga LTDA
+// Developed by Adriano Trentin Jr.
+// All rights reserved.
+
 import { JSX, memo } from "react";
 import { List } from "../list/statement-list";
 import { FinancialEntryListProps, StyleComponentProps } from "./type";
 import { FinancialFlowType } from "@/app/web/constants/enum";
 import { IncomeIcon } from "@/app/web/icons/in-icon";
 import { ExpenseIcon } from "@/app/web/icons/out-icon";
+import { i18n } from "@/app/web/constants/i18n";
 
 let currentValueByMovement = 0;
+const StatementKey = i18n["Pt-Br"].Screen.UI.Statement;
 
 const GetIcon = ({ financialFlowType }: StyleComponentProps): JSX.Element => {
   if (financialFlowType === FinancialFlowType.IN) return <IncomeIcon />;
@@ -44,7 +51,7 @@ const FinancialEntryComponent = ({
   currentValueByMovement = balanceAccount;
 
   return (
-    <List title="Extrato">
+    <List title={StatementKey.title}>
       {data.map(
         ({ createdAt, financialCategory, value, id, title, description, customer }) => (
           <div
@@ -68,7 +75,7 @@ const FinancialEntryComponent = ({
 
                 {customer?.name && (
                   <p className="text-sm text-slate-500 mt-1">
-                    Cliente: {customer.name}
+                    {StatementKey.customer} {customer.name}
                   </p>
                 )}
 
@@ -89,7 +96,7 @@ const FinancialEntryComponent = ({
               </p>
 
               <p className="text-sm text-slate-500">
-                {`Saldo provisório: R$ ${getCurrentValueByMovement(value)}`}
+                {`${StatementKey.provisionalBalance} ${getCurrentValueByMovement(value)}`}
               </p>
             </div>
           </div>

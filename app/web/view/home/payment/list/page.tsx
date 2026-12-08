@@ -19,11 +19,13 @@ import { useModal } from "@/app/web/providers/ModalProvider";
 import { paymentService } from "@/app/web/services/paymentService/paymentService";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
+import { i18n } from "@/app/web/constants/i18n";
 
 let oldPayment: GetPaymentDto[] = [];
 
 let countPayment = 0;
 const takePayment = 20;
+const PaymentKey = i18n["Pt-Br"].Screen.Payments;
 
 type GetColumnsProps = {
   handleRemove: (id: string) => void;
@@ -34,20 +36,20 @@ const getColumns = ({
   handleEdit,
   handleRemove,
 }: GetColumnsProps): TableColumn<GetPaymentDto>[] => [
-    { label: "Criado em", accessor: "createdAt" },
-    { label: "Nome", accessor: "name" },
-    { label: "Data de vencimento", accessor: "dueDate" },
-    { label: "Valor", accessor: "amount" },
-    { label: "Data de pagamento", accessor: "paidAt" },
+    { label: PaymentKey.columns.createdAt, accessor: "createdAt" },
+    { label: PaymentKey.columns.name, accessor: "name" },
+    { label: PaymentKey.columns.dueDate, accessor: "dueDate" },
+    { label: PaymentKey.columns.amount, accessor: "amount" },
+    { label: PaymentKey.columns.paidAt, accessor: "paidAt" },
     {
-      label: "Destinatário",
+      label: PaymentKey.columns.recipient,
       render(row) {
         if (row.employee) return row.employee.name;
         if (row.customer) return row.customer.name;
       },
     },
     {
-      label: "Status",
+      label: PaymentKey.columns.status,
       render(row) {
         const isPaid = Boolean(row.paidAt);
         const isOverdue = !isPaid && new Date().getTime() > row.dueDate.getTime();
@@ -58,7 +60,11 @@ const getColumns = ({
             ? "bg-red-100 text-red-800"
             : "bg-blue-100 text-blue-800";
 
-        const textStatus = isPaid ? "Pago" : isOverdue ? "Atrasado" : "Em dia";
+        const textStatus = isPaid
+          ? PaymentKey.status.paid
+          : isOverdue
+            ? PaymentKey.status.overdue
+            : PaymentKey.status.onTime;
 
         return (
           <span
@@ -70,7 +76,7 @@ const getColumns = ({
       },
     },
     {
-      label: "Ações",
+      label: PaymentKey.columns.actions,
       isAction: true,
       render: (row) => {
         return (
@@ -117,7 +123,7 @@ export default function PaymentList() {
   }, [countPayment]);
 
   const monthFilterOptions = useMemo(() => {
-    const options = [{ label: "Selecione o mês", value: "" }];
+    const options = [{ label: PaymentKey.selectMonth, value: "" }];
     const year = new Date().getFullYear();
 
     for (let month = 0; month < 12; month++) {
@@ -165,9 +171,9 @@ export default function PaymentList() {
     try {
       await paymentService.create(data);
       await resetPagination();
-      toast.success("Pagamento registrado com sucesso");
+      toast.success(PaymentKey.messages.createSuccess);
     } catch (err) {
-      toast.error("Error ao registar o pagamento");
+      toast.error(PaymentKey.messages.createError);
     }
   };
 
@@ -175,9 +181,9 @@ export default function PaymentList() {
     try {
       await paymentService.update(data);
       await resetPagination();
-      toast.success("Pagamento atualizado com sucesso");
+      toast.success(PaymentKey.messages.updateSuccess);
     } catch (err) {
-      toast.error("Error ao atualizar o pagamento");
+      toast.error(PaymentKey.messages.updateError);
     }
   };
 
@@ -185,11 +191,11 @@ export default function PaymentList() {
     try {
       await paymentService.remove(id);
 
-      toast.success("Pagamento removido com sucesso");
+      toast.success(PaymentKey.messages.removeSuccess);
 
       resetPagination();
     } catch (err) {
-      toast.error("Erro ao remover o pgamento");
+      toast.error(PaymentKey.messages.removeError);
     }
   };
 
@@ -264,7 +270,7 @@ export default function PaymentList() {
         rows={paymentList}
         take={takePayment}
         currentPage={currentPage}
-        title="Listagem de pagamentos"
+        title={PaymentKey.title}
         onPageChange={setCurrentPage}
         onActionClicked={() => handleOpenModal()}
         countRows={currentCountPayment}

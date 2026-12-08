@@ -1,3 +1,8 @@
+// Copyright (c) 2026-12-08
+// Contabilidade H. Alvarenga LTDA
+// Developed by Adriano Trentin Jr.
+// All rights reserved.
+
 "use client";
 
 import { useState, JSX } from "react";
@@ -15,7 +20,7 @@ interface BankModalProps {
 }
 
 const { fields, title } = i18n['Pt-Br'].Components.Modal.UpsertBank;
-const { update, register } = i18n['Pt-Br'].Components.Modal.Generic;
+const { cancel, update, register } = i18n['Pt-Br'].Components.Modal.Generic;
 
 
 export default function BankModal({
@@ -114,7 +119,7 @@ export default function BankModal({
 
         <div className="flex justify-end gap-2 pt-4">
           <Button
-            text="Cancelar"
+            text={cancel}
             onClick={onClose}
             status={ButtonStatusEnum.CANCEL}
           />

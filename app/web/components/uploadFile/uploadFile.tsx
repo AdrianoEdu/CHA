@@ -1,6 +1,14 @@
+// Copyright (c) 2026-12-08
+// Contabilidade H. Alvarenga LTDA
+// Developed by Adriano Trentin Jr.
+// All rights reserved.
+
 "use client";
 
 import { ChangeEvent, useEffect, useRef, useState } from "react";
+import { i18n } from "@/app/web/constants/i18n";
+
+const UploadFileKey = i18n["Pt-Br"].Screen.UI.UploadFile;
 
 interface FileUploadProps {
   value?: File | null;
@@ -48,7 +56,7 @@ export default function FileUpload({
     setError("");
 
     if (selectedFile.size > maxSizeInMB * 1024 * 1024) {
-      setError(`O arquivo não pode ultrapassar ${maxSizeInMB} MB.`);
+      setError(`${UploadFileKey.tooLarge} ${maxSizeInMB} MB.`);
       event.target.value = "";
       return;
     }
@@ -57,7 +65,7 @@ export default function FileUpload({
     const isPdf = selectedFile.type === "application/pdf";
 
     if (!isImage && !isPdf) {
-      setError("Selecione uma imagem ou um arquivo PDF.");
+      setError(UploadFileKey.invalidType);
       event.target.value = "";
       return;
     }
@@ -99,11 +107,11 @@ export default function FileUpload({
           <span className="mb-3 text-4xl">📁</span>
 
           <span className="text-sm font-medium text-gray-700">
-            Clique para selecionar um arquivo
+            {UploadFileKey.select}
           </span>
 
           <span className="mt-1 text-xs text-gray-500">
-            Imagem ou PDF até {maxSizeInMB} MB
+            {UploadFileKey.allowedTypes} {maxSizeInMB} MB
           </span>
         </button>
       )}
@@ -136,7 +144,7 @@ export default function FileUpload({
               onClick={handleRemove}
               className="shrink-0 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600 hover:bg-red-100"
             >
-              Remover
+              {i18n["Pt-Br"].Components.Modal.Generic.remove}
             </button>
           </div>
         </div>

@@ -12,7 +12,7 @@ import { useState } from "react";
 import { useAuth } from "../../providers/AuthProvider";
 import { i18n } from "../../constants/i18n";
 
-const { Input: InputText } = i18n["Pt-Br"].Screen.Login;
+const { Input: InputText, button } = i18n["Pt-Br"].Screen.Login;
 
 export default function Login() {
   const [login, setLogin] = useState("");
@@ -56,7 +56,7 @@ export default function Login() {
           />
 
           <div className="self-end pr-4">
-            <Button onPress={onHandlerAuth} text={"Entrar"} />
+            <Button onPress={onHandlerAuth} text={button} />
           </div>
         </div>
       </div>

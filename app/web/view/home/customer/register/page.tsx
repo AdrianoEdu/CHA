@@ -109,7 +109,7 @@ export default function RegisterCustomer(): JSX.Element {
           maxLength={maxLength}
           inputType={inputType}
           value={customer?.code}
-          regexMessageError={"Por favor informar caracteres válidos"}
+          regexMessageError={i18n["Pt-Br"].REGEX_i18N.generic}
           onChange={(e) => handleSetCustomer({ code: e.target.value })}
         />
 
@@ -118,7 +118,7 @@ export default function RegisterCustomer(): JSX.Element {
           value={customer.phone}
           regex={Regex.onlyNumbers}
           inputType={InputType.Phone}
-          regexMessageError="Informe número válido."
+          regexMessageError={i18n["Pt-Br"].REGEX_i18N.phoneRegex}
           onRegexError={handleIsRegexError}
           onValueChange={(value: any) => handleSetCustomer({ phone: value })}
         />
@@ -129,14 +129,14 @@ export default function RegisterCustomer(): JSX.Element {
           label={labelKey.email}
           inputType={InputType.Email}
           onRegexError={handleIsRegexError}
-          regexMessageError="Informe um e-mail válido."
+          regexMessageError={i18n["Pt-Br"].REGEX_i18N.email}
           onValueChange={(value: any) => handleSetCustomer({ email: value })}
         />
 
         <Input
           className="flex-1"
           value={customer.address}
-          label={"Inserir endereço:"}
+          label={labelKey.address}
           onChange={(e) => handleSetCustomer({ address: e.target.value })}
         />
 

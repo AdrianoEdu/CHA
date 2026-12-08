@@ -22,6 +22,7 @@ import { employeeAdvanceService } from "@/app/web/services/employeeAdvanceServic
 import { employeeVacationService } from "@/app/web/services/employeeVacationService/employeeVacationService";
 import { handleGenericFilter } from "@/app/web/utils/filters";
 import { useParams } from "next/navigation";
+import { i18n } from "@/app/web/constants/i18n";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Complementary from "../../../components/complementary/complementary";
 
@@ -29,6 +30,9 @@ let countEmployees = 0;
 let oldEmployeeAdvanceList: GetAllEmployeeAdvanceDto[] = [];
 
 const takeEmployees = 20;
+const EmployeeAdvancedKey = i18n["Pt-Br"].Screen.EmployeeAdvanced;
+const EmployeeFormKey = i18n["Pt-Br"].Screen.UI.Forms.Employee;
+const GenericModalKey = i18n["Pt-Br"].Components.Modal.Generic;
 
 type EmployeeTab = "advance" | "vacation" | "complementary";
 
@@ -185,7 +189,7 @@ export default function EmployeeAdvanced() {
       style: "currency",
       currency: "BRL",
     })
-    : "Não informado";
+    : EmployeeAdvancedKey.notInformed;
 
   const [today, setToday] = useState<Date>(() => normalizeDate(new Date()));
 
@@ -276,7 +280,7 @@ export default function EmployeeAdvanced() {
 
       setVacation(response);
     } catch (error) {
-      console.error("Erro ao buscar férias do funcionário:", error);
+      console.error(EmployeeAdvancedKey.fetchVacationError, error);
     } finally {
       setLoadingVacations(false);
     }
@@ -373,18 +377,18 @@ export default function EmployeeAdvanced() {
         employeeName={employeeName}
         onRegister={onHandleRegisterEmployeeAdvanceModal}
       />,
-      "Registrar novo pedido",
+      EmployeeAdvancedKey.requestRegistered,
     );
   };
 
   const onHandleCreateEmployeeVacation = async (): Promise<void> => {
     if (!isValidDate(acquisitionStart) || !isValidDate(acquisitionEnd)) {
-      alert("Informe a data inicial e final do período aquisitivo.");
+      alert(EmployeeAdvancedKey.messages.acquisitionDatesRequired);
       return;
     }
 
     if (normalizeDate(acquisitionEnd) <= normalizeDate(acquisitionStart)) {
-      alert("A data final deve ser posterior à data inicial.");
+      alert(EmployeeAdvancedKey.messages.acquisitionEndInvalid);
       return;
     }
 
@@ -403,10 +407,10 @@ export default function EmployeeAdvanced() {
       setAcquisitionStart(new Date(Number.NaN));
       setAcquisitionEnd(new Date(Number.NaN));
 
-      alert("Período aquisitivo cadastrado com sucesso.");
+      alert(EmployeeAdvancedKey.messages.acquisitionCreated);
     } catch (error) {
-      console.error("Erro ao cadastrar período aquisitivo:", error);
-      alert("Não foi possível cadastrar o período aquisitivo.");
+      console.error(EmployeeAdvancedKey.errors.createAcquisition, error);
+      alert(EmployeeAdvancedKey.messages.acquisitionCreateError);
     } finally {
       setCreatingVacation(false);
     }
@@ -471,12 +475,12 @@ export default function EmployeeAdvanced() {
 
   const onHandleSaveVacations = async (): Promise<void> => {
     if (!vacation) {
-      alert("Nenhum cadastro de férias encontrado.");
+      alert(EmployeeAdvancedKey.messages.noVacationRecord);
       return;
     }
 
     if (!vacationPeriods.length) {
-      alert("Adicione pelo menos um período de férias.");
+      alert(EmployeeAdvancedKey.messages.vacationPeriodRequired);
       return;
     }
 
@@ -489,7 +493,7 @@ export default function EmployeeAdvanced() {
     });
 
     if (hasInvalidPeriod) {
-      alert("Verifique as datas dos períodos de férias.");
+      alert(EmployeeAdvancedKey.messages.invalidVacationDates);
       return;
     }
 
@@ -509,7 +513,7 @@ export default function EmployeeAdvanced() {
       );
 
       if (currentStart <= previousEnd) {
-        alert("Existem períodos de férias sobrepostos.");
+        alert(EmployeeAdvancedKey.messages.overlappingVacationPeriods);
         return;
       }
     }
@@ -521,7 +525,7 @@ export default function EmployeeAdvanced() {
     );
 
     if (totalDays > 30) {
-      alert("Os períodos deste cadastro não podem ultrapassar 30 dias.");
+      alert(EmployeeAdvancedKey.messages.vacationDaysLimit);
       return;
     }
 
@@ -590,10 +594,10 @@ export default function EmployeeAdvanced() {
 
       onHandleCancelEdit();
 
-      alert("Períodos de férias atualizados com sucesso.");
+      alert(EmployeeAdvancedKey.messages.vacationUpdated);
     } catch (error) {
-      console.error("Erro ao atualizar férias:", error);
-      alert("Não foi possível atualizar os períodos de férias.");
+      console.error(EmployeeAdvancedKey.errors.updateVacation, error);
+      alert(EmployeeAdvancedKey.messages.vacationUpdateError);
     } finally {
       setSavingVacations(false);
     }
@@ -609,12 +613,12 @@ export default function EmployeeAdvanced() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <span className="text-gray-500">Funcionário selecionado:</span>
+        <span className="text-gray-500">{EmployeeAdvancedKey.selectedEmployee}</span>
 
         <span className="text-2xl font-bold">{employeeName}</span>
 
         <div className="flex items-center gap-2">
-          <span className="text-sm font-medium text-gray-500">Salário:</span>
+          <span className="text-sm font-medium text-gray-500">{EmployeeFormKey.salary}</span>
 
           <span className="text-sm font-semibold text-green-700">
             {formattedSalary}
@@ -631,7 +635,7 @@ export default function EmployeeAdvanced() {
             : "border-transparent text-gray-500 hover:text-gray-700"
             }`}
         >
-          Adiantamentos
+          {EmployeeAdvancedKey.advances}
         </button>
 
         <button
@@ -642,7 +646,7 @@ export default function EmployeeAdvanced() {
             : "border-transparent text-gray-500 hover:text-gray-700"
             }`}
         >
-          Férias
+          {EmployeeAdvancedKey.vacations}
         </button>
 
         <button
@@ -653,7 +657,7 @@ export default function EmployeeAdvanced() {
             : "border-transparent text-gray-500 hover:text-gray-700"
             }`}
         >
-          Informações complementares
+          {EmployeeAdvancedKey.complementary}
         </button>
       </div>
 
@@ -665,15 +669,15 @@ export default function EmployeeAdvanced() {
           currentPage={currentPage}
           rows={employeeAdvanceList}
           onFilterChange={setFilter}
-          title="Informações adicionais"
+          title={EmployeeAdvancedKey.additionalInfo}
           countRows={currentCountEmployees}
           onActionClicked={onHandleActionClick}
           onPageChange={(page) => setCurrentPage(page)}
           columns={[
-            { label: "Efetuado em", accessor: "createdAt" },
-            { label: "Motivo", accessor: "reasonName" },
+            { label: EmployeeAdvancedKey.advanceColumns.createdAt, accessor: "createdAt" },
+            { label: EmployeeAdvancedKey.advanceColumns.reason, accessor: "reasonName" },
             {
-              label: "Valor R$",
+              label: EmployeeAdvancedKey.advanceColumns.amount,
               accessor: "amount",
               render: (row) => Number(row.amount).toFixed(2),
             },
@@ -686,27 +690,25 @@ export default function EmployeeAdvanced() {
           {loadingVacations ? (
             <div className="flex justify-center py-12">
               <span className="text-sm text-gray-500">
-                Carregando informações de férias...
+                {EmployeeAdvancedKey.loadingVacations}
               </span>
             </div>
           ) : !vacation ? (
             <div className="flex flex-col gap-5 rounded-lg border border-gray-200 p-6">
               <div className="flex flex-col gap-1">
                 <h2 className="text-lg font-semibold">
-                  Cadastrar período aquisitivo
+                  {EmployeeAdvancedKey.createAcquisition}
                 </h2>
 
                 <p className="text-sm text-gray-500">
-                  Este funcionário ainda não possui um período aquisitivo
-                  cadastrado. Informe as datas para iniciar o controle de
-                  férias.
+                  {EmployeeAdvancedKey.missingAcquisition}
                 </p>
               </div>
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="flex flex-col gap-2">
                   <label className="text-sm font-medium text-gray-700">
-                    Data inicial
+                    {EmployeeAdvancedKey.startDate}
                   </label>
 
                   <input
@@ -721,7 +723,7 @@ export default function EmployeeAdvanced() {
 
                 <div className="flex flex-col gap-2">
                   <label className="text-sm font-medium text-gray-700">
-                    Data final
+                    {EmployeeAdvancedKey.endDate}
                   </label>
 
                   <input
@@ -748,8 +750,8 @@ export default function EmployeeAdvanced() {
                   className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {creatingVacation
-                    ? "Cadastrando..."
-                    : "Cadastrar período aquisitivo"}
+                    ? EmployeeAdvancedKey.creating
+                    : EmployeeAdvancedKey.createAcquisition}
                 </button>
               </div>
             </div>
@@ -757,17 +759,16 @@ export default function EmployeeAdvanced() {
             <>
               <div className="flex flex-col gap-4">
                 <div className="flex flex-col gap-1">
-                  <h2 className="text-lg font-semibold">Controle de férias</h2>
+                  <h2 className="text-lg font-semibold">{EmployeeAdvancedKey.vacationControl}</h2>
                   <p className="text-sm text-gray-500">
-                    Acompanhe o período aquisitivo e os dias disponíveis do
-                    funcionário.
+                    {EmployeeAdvancedKey.vacationControlDescription}
                   </p>
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                   <div className="rounded-lg border border-gray-200 p-4">
                     <span className="text-sm text-gray-500">
-                      Dias restantes
+                      {EmployeeAdvancedKey.remainingDays}
                     </span>
 
                     <div
@@ -780,13 +781,13 @@ export default function EmployeeAdvanced() {
                     </div>
 
                     <span className="text-xs text-gray-500">
-                      Dias disponíveis acumulados
+                      {EmployeeAdvancedKey.accumulatedDays}
                     </span>
                   </div>
 
                   <div className="rounded-lg border border-gray-200 p-4">
                     <span className="text-sm text-gray-500">
-                      Dias usufruídos
+                      {EmployeeAdvancedKey.usedDays}
                     </span>
 
                     <div className="mt-2 text-3xl font-bold text-gray-800">
@@ -794,7 +795,7 @@ export default function EmployeeAdvanced() {
                     </div>
 
                     <span className="text-xs text-gray-500">
-                      Conforme as datas cadastradas
+                      {EmployeeAdvancedKey.accordingToDates}
                     </span>
                   </div>
 
@@ -804,7 +805,7 @@ export default function EmployeeAdvanced() {
                       : "border-gray-200"
                       }`}
                   >
-                    <span className="text-sm text-gray-500">Situação</span>
+                    <span className="text-sm text-gray-500">{EmployeeAdvancedKey.situation}</span>
 
                     <div
                       className={`mt-2 text-lg font-bold ${hasDelayedVacations
@@ -813,25 +814,25 @@ export default function EmployeeAdvanced() {
                         }`}
                     >
                       {hasDelayedVacations
-                        ? "Férias acumuladas"
-                        : "Saldo normal"}
+                        ? EmployeeAdvancedKey.accumulatedVacation
+                        : EmployeeAdvancedKey.normalBalance}
                     </div>
 
                     <span className="text-xs text-gray-500">
                       {hasDelayedVacations
-                        ? `${totalRemainingDays - 30} dias acima de 30`
-                        : "Até 30 dias disponíveis"}
+                        ? `${totalRemainingDays - 30} ${EmployeeAdvancedKey.daysAboveLimit}`
+                        : EmployeeAdvancedKey.upToThirtyDays}
                     </span>
                   </div>
                 </div>
 
                 <div className="rounded-lg border border-gray-200 p-4">
-                  <h3 className="mb-4 font-semibold">Período aquisitivo</h3>
+                  <h3 className="mb-4 font-semibold">{EmployeeAdvancedKey.acquisitionPeriod}</h3>
 
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div className="flex flex-col gap-1">
                       <span className="text-xs text-gray-500">
-                        Data inicial
+                        {EmployeeAdvancedKey.startDate}
                       </span>
 
                       <span className="font-medium">
@@ -840,7 +841,7 @@ export default function EmployeeAdvanced() {
                     </div>
 
                     <div className="flex flex-col gap-1">
-                      <span className="text-xs text-gray-500">Data final</span>
+                      <span className="text-xs text-gray-500">{EmployeeAdvancedKey.endDate}</span>
 
                       <span className="font-medium">
                         {formatDateInput(vacation.acquisitionEnd)}
@@ -854,11 +855,11 @@ export default function EmployeeAdvanced() {
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-col gap-1">
                     <h3 className="text-lg font-semibold">
-                      Períodos de férias
+                      {EmployeeAdvancedKey.vacationPeriods}
                     </h3>
 
                     <p className="text-sm text-gray-500">
-                      Gerencie os períodos de descanso deste período aquisitivo.
+                      {EmployeeAdvancedKey.vacationPeriodsDescription}
                     </p>
                   </div>
 
@@ -868,7 +869,7 @@ export default function EmployeeAdvanced() {
                       onClick={onHandleEditVacation}
                       className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium hover:bg-gray-50"
                     >
-                      Editar férias
+                      {EmployeeAdvancedKey.editVacations}
                     </button>
                   )}
                 </div>
@@ -882,7 +883,7 @@ export default function EmployeeAdvanced() {
                       >
                         <div className="flex items-center justify-between">
                           <span className="text-sm font-semibold">
-                            Período de férias {index + 1}
+                            {EmployeeAdvancedKey.vacations} {index + 1}
                           </span>
 
                           <button
@@ -890,14 +891,14 @@ export default function EmployeeAdvanced() {
                             onClick={() => onHandleRemoveVacationPeriod(index)}
                             className="text-sm font-medium text-red-600 hover:text-red-700"
                           >
-                            Remover
+                            {GenericModalKey.remove}
                           </button>
                         </div>
 
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                           <div className="flex flex-col gap-1">
                             <label className="text-sm text-gray-600">
-                              Data inicial
+                              {EmployeeAdvancedKey.startDate}
                             </label>
 
                             <input
@@ -916,7 +917,7 @@ export default function EmployeeAdvanced() {
 
                           <div className="flex flex-col gap-1">
                             <label className="text-sm text-gray-600">
-                              Data final
+                              {EmployeeAdvancedKey.endDate}
                             </label>
 
                             <input
@@ -940,8 +941,8 @@ export default function EmployeeAdvanced() {
                             ? `${getVacationPeriodDays(
                               period.begin,
                               period.end,
-                            )} dias neste período`
-                            : "Informe as duas datas"}
+                            )} ${EmployeeAdvancedKey.periodDays}`
+                            : EmployeeAdvancedKey.enterBothDates}
                         </span>
                       </div>
                     ))}
@@ -951,12 +952,12 @@ export default function EmployeeAdvanced() {
                       onClick={onHandleAddVacationPeriod}
                       className="rounded-lg border border-dashed border-gray-300 p-3 text-sm font-medium text-blue-600 hover:bg-gray-50"
                     >
-                      + Adicionar período de férias
+                      {EmployeeAdvancedKey.addVacationPeriod}
                     </button>
 
                     <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-gray-50 p-3">
                       <span className="text-sm font-semibold">
-                        Total cadastrado:{" "}
+                        {EmployeeAdvancedKey.registeredTotal}{" "}
                         {onHandleTotalPeriodDays(vacationPeriods)} dias
                       </span>
 
@@ -967,7 +968,7 @@ export default function EmployeeAdvanced() {
                           disabled={savingVacations}
                           className="rounded-lg border border-gray-300 px-4 py-3 text-sm font-semibold hover:bg-white disabled:opacity-50"
                         >
-                          Cancelar
+                          {GenericModalKey.cancel}
                         </button>
 
                         <button
@@ -979,8 +980,8 @@ export default function EmployeeAdvanced() {
                           className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           {savingVacations
-                            ? "Salvando..."
-                            : "Salvar alterações"}
+                            ? EmployeeAdvancedKey.saving
+                            : EmployeeAdvancedKey.saveChanges}
                         </button>
                       </div>
                     </div>
@@ -990,7 +991,7 @@ export default function EmployeeAdvanced() {
                     {(vacation.periods ?? []).length === 0 ? (
                       <div className="rounded-lg border border-gray-200 p-5">
                         <span className="text-base text-gray-500">
-                          Nenhum período de férias cadastrado.
+                          {EmployeeAdvancedKey.noVacationPeriods}
                         </span>
                       </div>
                     ) : (
@@ -1012,11 +1013,11 @@ export default function EmployeeAdvanced() {
                           >
                             <div className="flex flex-col gap-1">
                               <span className="text-sm font-semibold text-gray-800">
-                                Período {index + 1}
+                                {EmployeeAdvancedKey.period} {index + 1}
                               </span>
 
                               <span className="text-sm text-gray-500">
-                                {formatDateInput(period.begin)} até{" "}
+                                {formatDateInput(period.begin)} {EmployeeAdvancedKey.until}{" "}
                                 {formatDateInput(period.end)}
                               </span>
                             </div>
@@ -1024,11 +1025,11 @@ export default function EmployeeAdvanced() {
                             <div className="flex items-center gap-3 sm:justify-end">
                               <div className="flex flex-col">
                                 <span className="text-lg font-bold text-gray-800">
-                                  {days} dias
+                                  {days} {EmployeeAdvancedKey.days}
                                 </span>
 
                                 <span className="text-xs text-gray-500">
-                                  {usedDays} utilizados
+                                  {usedDays} {EmployeeAdvancedKey.used}
                                 </span>
                               </div>
 
@@ -1041,10 +1042,10 @@ export default function EmployeeAdvanced() {
                                   }`}
                               >
                                 {status === "completed"
-                                  ? "Concluído"
+                                  ? EmployeeAdvancedKey.completed
                                   : status === "ongoing"
-                                    ? "Em andamento"
-                                    : "Futuro"}
+                                    ? EmployeeAdvancedKey.inProgress
+                                    : EmployeeAdvancedKey.future}
                               </span>
                             </div>
                           </div>

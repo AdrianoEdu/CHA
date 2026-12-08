@@ -28,15 +28,15 @@ type GetColumProps = {
 
 const getColumns = ({ edit, remove }: GetColumProps): TableColumn<GetRecurringPaymentDto>[] => {
   return [
-    { label: 'Criado em', accessor: "createdAt" },
-    { label: 'Motivo', accessor: "name" },
+    { label: ComplementaryKey.columns.createdAt, accessor: "createdAt" },
+    { label: ComplementaryKey.columns.reason, accessor: "name" },
     {
-      label: 'Tipo de vencimento', render(row) {
+      label: ComplementaryKey.columns.dueDateType, render(row) {
         return i18n['Pt-Br'].ENUM_I18N.RecurringPaymentDateType[row.dueDateType]
       },
     },
     {
-      label: 'Ações',
+      label: ComplementaryKey.columns.actions,
       render(row) {
         return (
           <div className="flex flex-row gap-2">
@@ -59,6 +59,7 @@ const getColumns = ({ edit, remove }: GetColumProps): TableColumn<GetRecurringPa
 
 let countRecurringPayment = 0;
 const takeRecurringPayment = 20;
+const ComplementaryKey = i18n["Pt-Br"].Screen.EmployeeComplementary;
 
 let oldRecurringPaymentlist: GetRecurringPaymentDto[] = [];
 
@@ -157,9 +158,9 @@ export default function Complementary({ employeeId }: Readonly<ComplementaryProp
   const handleEdit = async (data: UpdateRecurringPaymentDto): Promise<void> => {
     try {
       await recurringPaymentService.update(data);
-      toast.success('Conta programada atualizada com sucesso')
+      toast.success(ComplementaryKey.messages.updateSuccess)
     } catch (error) {
-      toast.error('Não foi possível atualizar conta programada, tente novamente')
+      toast.error(ComplementaryKey.messages.updateError)
     }
     finally {
       handleFindRecurringPayment(1);
@@ -170,9 +171,9 @@ export default function Complementary({ employeeId }: Readonly<ComplementaryProp
   const handleRegister = async (data: CreateRecurringPaymentDto): Promise<void> => {
     try {
       await recurringPaymentService.create(data);
-      toast.success('Conta programada registrada com sucesso')
+      toast.success(ComplementaryKey.messages.createSuccess)
     } catch (error) {
-      toast.error('Não foi possível registrar conta programada, tente novamente')
+      toast.error(ComplementaryKey.messages.createError)
     }
     finally {
       handleFindRecurringPayment(1);
@@ -194,18 +195,18 @@ export default function Complementary({ employeeId }: Readonly<ComplementaryProp
   return <div className="flex flex-col">
     <div className="flex flex-col gap-1">
       <h2 className="text-lg font-semibold">
-        Informações complementares
+        {ComplementaryKey.heading}
       </h2>
 
       <p className="text-sm text-gray-500">
-        Gerencie configurações adicionais vinculadas ao funcionário.
+        {ComplementaryKey.description}
       </p>
     </div>
 
     <Table
       currentPage={currentPage}
       rows={employeeRecurringPayment}
-      title={'Transações programadas'}
+      title={ComplementaryKey.tableTitle}
       onFilterChange={handleSetFilterName}
       columns={getColumns({
         edit: handleOpenModalEditRecurringPayment,

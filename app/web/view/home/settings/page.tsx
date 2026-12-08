@@ -20,6 +20,7 @@ import {
 import { LuDatabaseBackup } from "react-icons/lu";
 import { BsShieldCheck } from "react-icons/bs";
 import { toast } from "react-toastify";
+import { i18n } from "@/app/web/constants/i18n";
 
 type TokenExpirationUnit = "MINUTES" | "HOURS" | "DAYS";
 
@@ -28,10 +29,12 @@ type SelectOption = {
   value: TokenExpirationUnit;
 };
 
+const SettingsKey = i18n["Pt-Br"].Screen.Settings;
+
 const tokenExpirationOptions: SelectOption[] = [
-  { label: "Minutos", value: "MINUTES" },
-  { label: "Horas", value: "HOURS" },
-  { label: "Dias", value: "DAYS" },
+  { label: SettingsKey.units.MINUTES, value: "MINUTES" },
+  { label: SettingsKey.units.HOURS, value: "HOURS" },
+  { label: SettingsKey.units.DAYS, value: "DAYS" },
 ];
 
 function validateIntervalHours(value: unknown) {
@@ -44,7 +47,7 @@ function validateIntervalHours(value: unknown) {
   if (!Number.isInteger(num) || num < 1 || num > 12) {
     return {
       valid: false,
-      message: "O intervalo deve estar entre 1 e 12 horas.",
+      message: SettingsKey.validation.intervalHours,
     };
   }
 
@@ -61,7 +64,7 @@ function validateRunHour(value: unknown) {
   if (!Number.isInteger(num) || num < 0 || num > 23) {
     return {
       valid: false,
-      message: "O horário deve estar entre 0 e 23.",
+      message: SettingsKey.validation.runHour,
     };
   }
 
@@ -72,7 +75,7 @@ function validateTokenExpiration(value: unknown) {
   if (value === "" || value === undefined || value === null) {
     return {
       valid: false,
-      message: "Informe um tempo de expiração válido.",
+      message: SettingsKey.validation.expirationRequired,
     };
   }
 
@@ -81,7 +84,7 @@ function validateTokenExpiration(value: unknown) {
   if (!Number.isInteger(num) || num < 1 || num > 365) {
     return {
       valid: false,
-      message: "O tempo de expiração deve estar entre 1 e 365.",
+      message: SettingsKey.validation.expirationRange,
     };
   }
 
@@ -117,7 +120,7 @@ export default function SystemConfigPage() {
           }));
         }
       } catch {
-        setError("Não foi possível carregar as configurações.");
+        setError(SettingsKey.messages.loadError);
       } finally {
         setLoading(false);
       }
@@ -162,12 +165,12 @@ export default function SystemConfigPage() {
       }
 
       if (config.intervalHours != null && config.runAtHour != null) {
-        setError("Escolha um intervalo ou um horário fixo.");
+        setError(SettingsKey.validation.chooseIntervalOrFixedTime);
         return;
       }
 
       if (config.intervalHours == null && config.runAtHour == null) {
-        setError("Informe um intervalo ou um horário fixo.");
+        setError(SettingsKey.validation.requireIntervalOrFixedTime);
         return;
       }
     }
@@ -177,7 +180,7 @@ export default function SystemConfigPage() {
         (option) => option.value === config.tokenExpirationUnit,
       )
     ) {
-      setError("Selecione uma unidade de tempo válida.");
+      setError(SettingsKey.validation.invalidTimeUnit);
       return;
     }
 
@@ -185,10 +188,10 @@ export default function SystemConfigPage() {
 
     try {
       await configSystemService.update(config);
-      toast.success("Configurações salvas com sucesso!");
+      toast.success(SettingsKey.messages.saveSuccess);
     } catch {
-      setError("Não foi possível salvar as configurações.");
-      toast.error('"Não foi possível salvar as configurações."');
+      setError(SettingsKey.messages.saveError);
+      toast.error(SettingsKey.messages.saveError);
     } finally {
       setSaving(false);
     }
@@ -196,12 +199,12 @@ export default function SystemConfigPage() {
 
   const handleRestoreBackup = async (): Promise<void> => {
     if (!backupFile) {
-      toast.error("Selecione um arquivo de backup.");
+      toast.error(SettingsKey.messages.selectBackup);
       return;
     }
 
     const confirmed = window.confirm(
-      "A restauração poderá substituir os dados atuais do sistema. Deseja continuar?",
+      SettingsKey.messages.restoreConfirmation,
     );
 
     if (!confirmed) return;
@@ -212,13 +215,13 @@ export default function SystemConfigPage() {
     try {
       await configSystemService.restoreBackup(backupFile);
 
-      toast.success("Backup restaurado com sucesso!");
+      toast.success(SettingsKey.messages.restoreSuccess);
       setBackupFile(null);
     } catch (error) {
       const message =
         error instanceof Error
           ? error.message
-          : "Não foi possível restaurar o backup.";
+          : SettingsKey.messages.restoreError;
 
       setError(message);
       toast.error(message);
@@ -231,7 +234,7 @@ export default function SystemConfigPage() {
     setError("");
 
     if (!configSystemService.createBackup) {
-      const message = "O serviço de backup ainda não está disponível.";
+      const message = SettingsKey.messages.backupUnavailable;
       setError(message);
       toast.error(message);
       return;
@@ -287,7 +290,7 @@ export default function SystemConfigPage() {
         ...prev,
         lastBackupAt: new Date().toISOString(),
       }));
-      toast.success("Backup gerado e salvo com sucesso!");
+      toast.success(SettingsKey.messages.backupSuccess);
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") {
         return;
@@ -296,7 +299,7 @@ export default function SystemConfigPage() {
       const message =
         error instanceof Error
           ? error.message
-          : "Não foi possível gerar ou salvar o backup.";
+          : SettingsKey.messages.backupError;
       setError(message);
       toast.error(message);
     } finally {
@@ -305,9 +308,9 @@ export default function SystemConfigPage() {
   };
 
   const expirationUnitLabel = {
-    MINUTES: "minuto(s)",
-    HOURS: "hora(s)",
-    DAYS: "dia(s)",
+    MINUTES: SettingsKey.units.MINUTES,
+    HOURS: SettingsKey.units.HOURS,
+    DAYS: SettingsKey.units.DAYS,
   }[config.tokenExpirationUnit];
 
   if (loading) {
@@ -315,7 +318,7 @@ export default function SystemConfigPage() {
       <div className="flex min-h-64 items-center justify-center">
         <div className="flex items-center gap-3 text-gray-500">
           <div className="h-5 w-5 animate-spin rounded-full border-2 border-gray-300 border-t-blue-600" />
-          Carregando configurações...
+          {SettingsKey.loading}
         </div>
       </div>
     );
@@ -327,15 +330,15 @@ export default function SystemConfigPage() {
         <div>
           <div className="mb-2 flex items-center gap-2 text-sm text-blue-700">
             <SettingsIcon />
-            Administração
+            {SettingsKey.administration}
           </div>
 
           <h1 className="text-2xl font-bold tracking-tight text-gray-900">
-            Configurações do sistema
+            {SettingsKey.title}
           </h1>
 
           <p className="mt-1 text-sm text-gray-500">
-            Gerencie os backups e a segurança de acesso ao sistema.
+            {SettingsKey.description}
           </p>
         </div>
       </header>
@@ -356,9 +359,9 @@ export default function SystemConfigPage() {
           </div>
 
           <div className="flex-1">
-            <h2 className="font-semibold text-gray-900">Backup automático</h2>
+            <h2 className="font-semibold text-gray-900">{SettingsKey.automaticBackup}</h2>
             <p className="mt-1 text-sm text-gray-500">
-              Configure a execução e a frequência dos backups.
+              {SettingsKey.automaticBackupDescription}
             </p>
           </div>
 
@@ -371,7 +374,7 @@ export default function SystemConfigPage() {
               }
               className="h-4 w-4 rounded border-gray-300 accent-blue-600"
             />
-            Ativo
+            {SettingsKey.active}
           </label>
         </div>
 
@@ -379,11 +382,11 @@ export default function SystemConfigPage() {
           <div className="rounded-xl border border-gray-200 p-4">
             <div className="mb-3 flex items-center gap-2 text-gray-700">
               <ClockIcon />
-              <h3 className="font-medium">Intervalo de execução</h3>
+              <h3 className="font-medium">{SettingsKey.executionInterval}</h3>
             </div>
 
             <Input
-              label="Repetir a cada (horas)"
+              label={SettingsKey.repeatEveryHours}
               inputType={InputType.Number}
               min={1}
               max={12}
@@ -407,18 +410,18 @@ export default function SystemConfigPage() {
             />
 
             <p className="mt-2 text-xs text-gray-500">
-              Escolha um intervalo entre 1 e 12 horas.
+              {SettingsKey.chooseInterval}
             </p>
           </div>
 
           <div className="rounded-xl border border-gray-200 p-4">
             <div className="mb-3 flex items-center gap-2 text-gray-700">
               <CalendarIcon />
-              <h3 className="font-medium">Horário fixo</h3>
+              <h3 className="font-medium">{SettingsKey.fixedTime}</h3>
             </div>
 
             <Input
-              label="Hora de execução (0 a 23)"
+              label={SettingsKey.executionHour}
               inputType={InputType.Number}
               min={0}
               max={23}
@@ -442,7 +445,7 @@ export default function SystemConfigPage() {
             />
 
             <p className="mt-2 text-xs text-gray-500">
-              Utilize o formato de 24 horas, por exemplo, 22 para 22h.
+              {SettingsKey.twentyFourHourFormat}
             </p>
           </div>
         </div>
@@ -456,10 +459,10 @@ export default function SystemConfigPage() {
 
           <div>
             <h2 className="font-semibold text-gray-900">
-              Segurança e autenticação
+              {SettingsKey.security}
             </h2>
             <p className="mt-1 text-sm text-gray-500">
-              Defina por quanto tempo o token de acesso será válido.
+              {SettingsKey.tokenValidity}
             </p>
           </div>
         </div>
@@ -467,7 +470,7 @@ export default function SystemConfigPage() {
         <div className="space-y-4 p-5 sm:p-6">
           <div className="grid gap-4 sm:grid-cols-2">
             <Input
-              label="Tempo de expiração"
+              label={SettingsKey.expirationTime}
               inputType={InputType.Number}
               min={1}
               max={365}
@@ -482,7 +485,7 @@ export default function SystemConfigPage() {
 
             <div>
               <ComboBox<SelectOption>
-                label="Unidade de tempo"
+                label={SettingsKey.timeUnit}
                 options={tokenExpirationOptions}
                 selected={
                   tokenExpirationOptions.find(
@@ -498,7 +501,7 @@ export default function SystemConfigPage() {
                     } as Partial<SystemConfigDto>);
                   }
                 }}
-                placeholder="Selecione a unidade"
+                placeholder={SettingsKey.selectUnit}
               />
             </div>
           </div>
@@ -511,15 +514,14 @@ export default function SystemConfigPage() {
                 Validade configurada
               </p>
               <p className="mt-1 text-sm text-gray-600">
-                O token expirará após{" "}
+                {SettingsKey.tokenExpiresAfter}{" "}
                 <strong>
                   {config.tokenExpirationValue || 0} {expirationUnitLabel}
                 </strong>
                 .
               </p>
               <p className="mt-1 text-xs text-gray-500">
-                A alteração se aplica aos tokens emitidos após a atualização da
-                configuração.
+                {SettingsKey.tokenChangesNote}
               </p>
             </div>
           </div>
@@ -533,20 +535,20 @@ export default function SystemConfigPage() {
           </div>
 
           <div>
-            <h2 className="font-semibold text-gray-900">Execução manual</h2>
+            <h2 className="font-semibold text-gray-900">{SettingsKey.manualExecution}</h2>
             <p className="mt-1 text-sm text-gray-500">
-              Consulte o registro do último backup e gere um novo arquivo.
+              {SettingsKey.manualExecutionDescription}
             </p>
           </div>
         </div>
 
         <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div>
-            <p className="text-sm text-gray-500">Último backup</p>
+            <p className="text-sm text-gray-500">{SettingsKey.lastBackup}</p>
             <p className="mt-1 font-medium text-gray-900">
               {config.lastBackupAt
                 ? new Date(config.lastBackupAt).toLocaleString("pt-BR")
-                : "Nenhum backup registrado"}
+                : SettingsKey.noBackup}
             </p>
           </div>
 
@@ -561,7 +563,7 @@ export default function SystemConfigPage() {
             ) : (
               <PlayIcon />
             )}
-            {creatingBackup ? "Gerando backup..." : "Fazer backup agora"}
+            {creatingBackup ? SettingsKey.generatingBackup : SettingsKey.backupNow}
           </button>
         </div>
       </section>
@@ -573,9 +575,9 @@ export default function SystemConfigPage() {
           </div>
 
           <div>
-            <h2 className="font-semibold text-gray-900">Restaurar backup</h2>
+            <h2 className="font-semibold text-gray-900">{SettingsKey.restoreBackup}</h2>
             <p className="mt-1 text-sm text-gray-500">
-              Selecione um arquivo JSON para carregar os dados no sistema.
+              {SettingsKey.restoreDescription}
             </p>
           </div>
         </div>
@@ -586,7 +588,7 @@ export default function SystemConfigPage() {
               htmlFor="backup-file"
               className="mb-2 block text-sm font-medium text-gray-700"
             >
-              Arquivo de backup
+              {SettingsKey.backupFile}
             </label>
 
             <input
@@ -618,7 +620,7 @@ export default function SystemConfigPage() {
                 onClick={() => setBackupFile(null)}
                 className="text-sm font-medium text-gray-600 hover:text-gray-900 disabled:opacity-50"
               >
-                Remover
+                {i18n["Pt-Br"].Components.Modal.Generic.remove}
               </button>
             </div>
           )}
@@ -634,12 +636,11 @@ export default function SystemConfigPage() {
             ) : (
               <LuDatabaseBackup size={18} />
             )}
-            {restoringBackup ? "Restaurando backup..." : "Restaurar backup"}
+            {restoringBackup ? SettingsKey.restoringBackup : SettingsKey.restoreBackup}
           </button>
 
           <p className="text-xs leading-5 text-gray-500">
-            Atenção: a restauração pode substituir os dados atuais. Confirme que
-            selecionou o arquivo correto antes de continuar.
+            {SettingsKey.restoreWarning}
           </p>
         </div>
       </section>
@@ -652,7 +653,7 @@ export default function SystemConfigPage() {
           className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
         >
           <SaveIcon />
-          {saving ? "Salvando..." : "Salvar configurações"}
+          {saving ? SettingsKey.saving : SettingsKey.saveSettings}
         </button>
       </footer>
     </main>

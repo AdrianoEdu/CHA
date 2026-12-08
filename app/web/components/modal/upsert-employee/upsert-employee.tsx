@@ -25,6 +25,7 @@ const { cancel, register, update } =
   i18n["Pt-Br"].Components.Modal.Generic;
 
 const { inputNamePlaceholder } = i18n["Pt-Br"].Components.Modal.UpsertEmployee;
+const EmployeeFormKey = i18n["Pt-Br"].Screen.UI.Forms.Employee;
 
 type SelectOption = { id: string; name: string };
 
@@ -188,7 +189,7 @@ export default function UspertEmployeeModal({
           className="flex-1"
           inputType={InputType.Date}
           showCalendar={showCalendar}
-          name="Data de nascimento:"
+          name={EmployeeFormKey.birthDate}
           value={employee.dateOfBirth}
           onValueChange={(currentDate) => {
             if (currentDate instanceof Date) {
@@ -205,7 +206,7 @@ export default function UspertEmployeeModal({
           regex={Regex.onlyCPF}
           value={employee.document}
           inputType={InputType.CPF}
-          name="CPF:"
+          name={EmployeeFormKey.document}
           maxLength={MAX_LENGTH_CPF}
           onRegexError={handleIsRegexError}
           onChange={(e) =>
@@ -231,7 +232,7 @@ export default function UspertEmployeeModal({
         />
 
         <Input
-          name="Salário:"
+          name={EmployeeFormKey.salary}
           className="flex-1"
           value={employee.salary}
           regex={Regex.onlyNumbers}

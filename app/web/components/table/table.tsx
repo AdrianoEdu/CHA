@@ -6,6 +6,9 @@
 
 import React from "react";
 import TablePagination from "../tablepagination/table-pagination";
+import { i18n } from "@/app/web/constants/i18n";
+
+const TableKey = i18n["Pt-Br"].Screen.UI.Table;
 
 export interface TableColumn<T> {
   label: string;
@@ -68,7 +71,7 @@ export default function Table<T>({
   columns,
   countRows,
   currentPage,
-  title = "Tabela",
+  title = TableKey.defaultTitle,
   enableFilter = false,
   showAddButton = true,
 
@@ -110,7 +113,7 @@ export default function Table<T>({
                 {enableFilter && filterType === "text" && (
                   <input
                     type="text"
-                    placeholder="Pesquisar..."
+                    placeholder={TableKey.search}
                     value={filter}
                     onChange={(e) => handleFilterChange(e.target.value)}
                     className="border border-slate-300 rounded-md px-2 py-1 text-sm outline-none focus:ring-1 focus:ring-blue-500"
@@ -137,7 +140,7 @@ export default function Table<T>({
                     className="bg-blue-500 text-white px-3 py-1 rounded-md hover:bg-blue-600 transition"
                     onClick={onActionClicked}
                   >
-                    Adicionar
+                    {TableKey.add}
                   </button>
                 )}
               </div>
@@ -163,7 +166,7 @@ export default function Table<T>({
                           colSpan={columns.length}
                           className="py-6 text-slate-400"
                         >
-                          Nenhum registro encontrado
+                          {TableKey.empty}
                         </td>
                       </tr>
                     ) : (

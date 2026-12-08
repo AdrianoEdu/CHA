@@ -10,6 +10,9 @@ import { useState } from "react";
 import { useAuth } from "../../providers/AuthProvider";
 import SideBarAction from "../sidebarAction/sidebarAction";
 import { SettingsIcon } from "../../icons";
+import { i18n } from "@/app/web/constants/i18n";
+
+const SidebarKey = i18n["Pt-Br"].Screen.UI.Sidebar;
 
 type MenuKey =
   | "bank"
@@ -28,7 +31,7 @@ export default function SideBar() {
   const fullName =
     user?.name && user?.lastName
       ? `${user.name} ${user.lastName}`
-      : "Carregando...";
+      : i18n["Pt-Br"].Screen.UI.Loading;
 
   const toggleMenu = (menu: MenuKey) => {
     setOpenMenu((prev) => (prev === menu ? null : menu));
@@ -41,12 +44,12 @@ export default function SideBar() {
           Contabilidade H. Alvarenga LTDA
         </span>
 
-        <span className="text-sm text-gray-400">Bem-vindo: {fullName}</span>
+        <span className="text-sm text-gray-400">{SidebarKey.welcome} {fullName}</span>
       </div>
 
       <nav className="flex-1 px-3 py-4 space-y-2 overflow-y-auto">
         <SideBarAction
-          title="Banco"
+          title={SidebarKey.bank}
           isOpen={openMenu === "bank"}
           onToggle={() => toggleMenu("bank")}
         >
@@ -54,19 +57,19 @@ export default function SideBar() {
             href="/web/view/home/bank/register"
             className="px-8 py-3 hover:bg-gray-700 transition"
           >
-            Cadastro Banco
+            {SidebarKey.bankRegistration}
           </Link>
 
           <Link
             href="/web/view/home/bank/accounts"
             className="px-8 py-3 hover:bg-gray-700 transition"
           >
-            Contas Bancárias
+            {SidebarKey.bankAccounts}
           </Link>
         </SideBarAction>
 
         <SideBarAction
-          title="Entrada e Saída"
+          title={SidebarKey.incomeExpense}
           isOpen={openMenu === "financial"}
           onToggle={() => toggleMenu("financial")}
         >
@@ -74,12 +77,12 @@ export default function SideBar() {
             href="/web/view/home/financial"
             className="px-8 py-3 hover:bg-gray-700 transition"
           >
-            Cadastrar
+            {SidebarKey.register}
           </Link>
         </SideBarAction>
 
         <SideBarAction
-          title="Clientes"
+          title={SidebarKey.customers}
           isOpen={openMenu === "customer"}
           onToggle={() => toggleMenu("customer")}
         >
@@ -87,19 +90,19 @@ export default function SideBar() {
             href="/web/view/home/customer"
             className="px-8 py-3 hover:bg-gray-700 transition"
           >
-            Listagem
+            {SidebarKey.list}
           </Link>
 
           <Link
             href="/web/view/home/customer/register"
             className="px-8 py-3 hover:bg-gray-700 transition"
           >
-            Cadastro
+            {SidebarKey.registration}
           </Link>
         </SideBarAction>
 
         <SideBarAction
-          title="Funcionários"
+          title={SidebarKey.employees}
           isOpen={openMenu === "employee"}
           onToggle={() => toggleMenu("employee")}
         >
@@ -107,19 +110,19 @@ export default function SideBar() {
             href="/web/view/home/employee"
             className="px-8 py-3 hover:bg-gray-700 transition"
           >
-            Listagem
+            {SidebarKey.list}
           </Link>
 
           <Link
             href="/web/view/home/employee/register"
             className="px-8 py-3 hover:bg-gray-700 transition"
           >
-            Registrar
+            {i18n["Pt-Br"].Components.Modal.Generic.register}
           </Link>
         </SideBarAction>
 
         <SideBarAction
-          title="Movimentações"
+          title={SidebarKey.movements}
           isOpen={openMenu === "move"}
           onToggle={() => toggleMenu("move")}
         >
@@ -127,19 +130,19 @@ export default function SideBar() {
             href="/web/view/home/move/cash-book"
             className="px-8 py-3 hover:bg-gray-700 transition"
           >
-            Livro Caixa
+            {SidebarKey.cashBook}
           </Link>
 
           <Link
             href="/web/view/home/move/received-check"
             className="px-8 py-3 hover:bg-gray-700 transition"
           >
-            Cheques pré-datados clientes
+            {SidebarKey.receivedChecks}
           </Link>
         </SideBarAction>
 
         <SideBarAction
-          title="Contas a pagar"
+          title={SidebarKey.payments}
           isOpen={openMenu === "payment"}
           onToggle={() => toggleMenu("payment")}
         >
@@ -147,19 +150,19 @@ export default function SideBar() {
             href="/web/view/home/payment/list"
             className="px-8 py-3 hover:bg-gray-700 transition"
           >
-            Listagem
+            {SidebarKey.list}
           </Link>
 
           <Link
             href="/web/view/home/payment/recurring-payment"
             className="px-8 py-3 hover:bg-gray-700 transition"
           >
-            Contas programadas
+            {SidebarKey.scheduledPayments}
           </Link>
         </SideBarAction>
 
         <SideBarAction
-          title="Relatórios"
+          title={SidebarKey.reports}
           isOpen={openMenu === "report"}
           onToggle={() => toggleMenu("report")}
         >
@@ -167,21 +170,21 @@ export default function SideBar() {
             href="/web/view/home/report/cash-book"
             className="px-8 py-3 hover:bg-gray-700 transition"
           >
-            Livro Caixa
+            {SidebarKey.cashBook}
           </Link>
 
           <Link
             href="/web/view/home/report/received-check"
             className="px-8 py-3 hover:bg-gray-700 transition"
           >
-            Cheques pré-datados clientes
+            {SidebarKey.receivedChecks}
           </Link>
 
           <Link
             href="/web/view/home/report/employee"
             className="px-8 py-3 hover:bg-gray-700 transition"
           >
-            Funcionário
+            {SidebarKey.employee}
           </Link>
         </SideBarAction>
       </nav>
@@ -194,9 +197,9 @@ export default function SideBar() {
           <SettingsIcon className="h-5 w-5 shrink-0" />
 
           <div className="flex flex-col">
-            <span className="font-medium">Configurações</span>
+            <span className="font-medium">{SidebarKey.settings}</span>
             <span className="text-xs text-gray-400">
-              Sistema, backup e segurança
+              {SidebarKey.settingsDescription}
             </span>
           </div>
         </Link>
@@ -206,7 +209,7 @@ export default function SideBar() {
           onClick={logout}
           className="w-full px-3 py-3 bg-red-600 rounded-lg hover:bg-red-500 transition text-white font-medium"
         >
-          Sair
+          {SidebarKey.logout}
         </button>
       </div>
     </aside>

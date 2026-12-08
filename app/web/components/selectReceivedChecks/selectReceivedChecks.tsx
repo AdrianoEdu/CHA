@@ -11,6 +11,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ReceivedCheckDTO } from "@/app/web/dto/receive-check.dto";
 import { ReceivedCheckStatus } from "@/app/web/constants/enum";
 import { receiveCheckService } from "../../services/receiveCheckService/receiveCheckService";
+import { i18n } from "@/app/web/constants/i18n";
+
+const SelectReceivedChecksKey = i18n["Pt-Br"].Screen.UI.SelectReceivedChecks;
 
 export type SelectReceivedChecksProps = {
   selectedIds: string[];
@@ -59,7 +62,7 @@ export default function SelectReceivedChecks({
 
       setChecks(receivedChecks);
     } catch {
-      setError("Não foi possível carregar os cheques recebidos.");
+      setError(SelectReceivedChecksKey.loadError);
     } finally {
       setLoading(false);
     }
@@ -130,11 +133,11 @@ export default function SelectReceivedChecks({
     <div className="flex w-full min-w-0 flex-col gap-4 sm:col-span-2">
       <div className="flex flex-col gap-1">
         <h3 className="text-base font-semibold text-gray-800">
-          Selecionar cheques para pagamento
+          {SelectReceivedChecksKey.title}
         </h3>
 
         <p className="text-sm text-gray-500">
-          Selecione os cheques recebidos que serão utilizados neste pagamento.
+          {SelectReceivedChecksKey.description}
         </p>
       </div>
 
@@ -143,7 +146,7 @@ export default function SelectReceivedChecks({
         value={search}
         disabled={disabled || loading}
         onChange={(event) => setSearch(event.target.value)}
-        placeholder="Buscar por número, banco, agência ou cliente..."
+        placeholder={SelectReceivedChecksKey.search}
         className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500"
       />
 
@@ -157,17 +160,17 @@ export default function SelectReceivedChecks({
               onChange={handleToggleAll}
               className="h-4 w-4 rounded"
             />
-            Selecionar todos
+            {SelectReceivedChecksKey.selectAll}
           </label>
 
           <span className="text-xs text-gray-500">
-            {checks.length} disponíveis
+            {checks.length} {SelectReceivedChecksKey.available}
           </span>
         </div>
 
         {loading ? (
           <div className="px-4 py-10 text-center text-sm text-gray-500">
-            Carregando cheques recebidos...
+            {SelectReceivedChecksKey.loading}
           </div>
         ) : error ? (
           <div className="flex flex-col items-center gap-3 px-4 py-10">
@@ -179,14 +182,14 @@ export default function SelectReceivedChecks({
               disabled={disabled}
               className="text-sm font-medium text-blue-600 hover:underline"
             >
-              Tentar novamente
+              {i18n["Pt-Br"].Screen.UI.Retry}
             </button>
           </div>
         ) : filteredChecks.length === 0 ? (
           <div className="px-4 py-10 text-center text-sm text-gray-500">
             {checks.length === 0
-              ? "Não existem cheques disponíveis para pagamento."
-              : "Nenhum cheque encontrado."}
+              ? SelectReceivedChecksKey.noneAvailable
+              : SelectReceivedChecksKey.noneFound}
           </div>
         ) : (
           <div className="max-h-80 divide-y divide-gray-100 overflow-y-auto">
@@ -210,7 +213,7 @@ export default function SelectReceivedChecks({
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-semibold text-gray-800">
-                        Cheque nº {check.checkNumber}
+                        {SelectReceivedChecksKey.checkNumber} {check.checkNumber}
                       </span>
 
                       <span className="font-semibold text-gray-800">
@@ -219,15 +222,15 @@ export default function SelectReceivedChecks({
                     </div>
 
                     <span className="text-sm text-gray-600">
-                      {check.bank.name} · Agência {check.agency ?? "-"}
+                      {check.bank.name} · {SelectReceivedChecksKey.agency} {check.agency ?? "-"}
                     </span>
 
                     <span className="text-xs text-gray-500">
-                      Cliente: {check.customer.name}
+                      {SelectReceivedChecksKey.customer} {check.customer.name}
                     </span>
 
                     <span className="text-xs text-gray-500">
-                      Bom para: {formatDate(check.goodForAt)}
+                      {SelectReceivedChecksKey.goodFor} {formatDate(check.goodForAt)}
                     </span>
 
                     {check.notes && (
@@ -245,14 +248,14 @@ export default function SelectReceivedChecks({
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white p-4">
         <div>
-          <p className="text-sm text-gray-500">Cheques selecionados</p>
+          <p className="text-sm text-gray-500">{SelectReceivedChecksKey.selectedChecks}</p>
           <p className="font-semibold text-gray-800">
-            {selectedChecks.length} cheque(s)
+            {selectedChecks.length} {SelectReceivedChecksKey.selectedCount}
           </p>
         </div>
 
         <div className="text-right">
-          <p className="text-sm text-gray-500">Total selecionado</p>
+          <p className="text-sm text-gray-500">{SelectReceivedChecksKey.selectedTotal}</p>
           <p className="text-lg font-bold text-gray-800">
             {formatCurrency(totalSelected)}
           </p>

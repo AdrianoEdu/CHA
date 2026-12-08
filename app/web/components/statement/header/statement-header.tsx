@@ -4,6 +4,9 @@
 // All rights reserved.
 
 import { HeaderStatementProps } from "./type";
+import { i18n } from "@/app/web/constants/i18n";
+
+const StatementKey = i18n["Pt-Br"].Screen.UI.Statement;
 
 export default function Header({
   headerTitle,
@@ -20,7 +23,7 @@ export default function Header({
           <h1 className="text-2xl font-bold text-slate-800">{headerTitle}</h1>
 
           <p className="mt-1 text-sm text-slate-500">
-            Acompanhe todas as movimentações desta conta
+            {StatementKey.description}
           </p>
         </div>
 
@@ -55,7 +58,7 @@ export default function Header({
             }`}
         >
           <div>
-            <span className="text-sm text-slate-400">Saldo Atual</span>
+            <span className="text-sm text-slate-400">{StatementKey.currentBalance}</span>
 
             <p
               className={`text-3xl font-bold ${balanceData < 0 ? "text-red-600" : "text-green-600"

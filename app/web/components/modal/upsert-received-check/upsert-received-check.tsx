@@ -17,6 +17,11 @@ import {
 import ComboBox from "../../combobox/combobox";
 import useCustomers from "@/app/web/hook/customer";
 import useBanks from "@/app/web/hook/bank";
+import { i18n } from "@/app/web/constants/i18n";
+
+const ReceivedCheckKey = i18n["Pt-Br"].Screen.UI.Forms.ReceivedCheck;
+const GenericModalKey = i18n["Pt-Br"].Components.Modal.Generic;
+const FinancialEntryFormKey = i18n["Pt-Br"].Screen.UI.Forms.FinancialEntry;
 
 interface ReceivedCheckModalProps {
   data?: UpdateReceivedCheckDTO;
@@ -285,7 +290,7 @@ export default function UpsertReceivedCheckModal({
     return (
       <div className="flex flex-col flex-1 justify-center items-center">
         <div className="w-10 h-10 border-4 border-gray-300 border-t-blue-500 rounded-full animate-spin mb-4" />
-        <p className="text-gray-700 font-medium">Carregando...</p>
+        <p className="text-gray-700 font-medium">{i18n["Pt-Br"].Screen.UI.Loading}</p>
       </div>
     );
   }
@@ -296,7 +301,7 @@ export default function UpsertReceivedCheckModal({
         }`}
     >
       <h2 className="text-lg font-semibold">
-        {isEdit ? "Atualizar cheque recebido" : "Registrar cheque recebido"}
+        {isEdit ? ReceivedCheckKey.updateTitle : ReceivedCheckKey.registerTitle}
       </h2>
 
       <ComboBox<SelectOption>
@@ -305,7 +310,7 @@ export default function UpsertReceivedCheckModal({
         selected={selectCustomer}
         options={customerOptions}
         onSelectOption={handleSelectCustomer}
-        placeholder="Selecione o cliente..."
+        placeholder={FinancialEntryFormKey.selectCustomer}
       />
 
       <ComboBox<SelectOption>
@@ -313,7 +318,7 @@ export default function UpsertReceivedCheckModal({
         labelKey="name"
         options={bankOptions}
         selected={selectBank}
-        placeholder="Selecione o banco..."
+        placeholder={FinancialEntryFormKey.selectBank}
         onSelectOption={handleSetBankWithAgencies}
       />
 
@@ -324,7 +329,7 @@ export default function UpsertReceivedCheckModal({
           selected={selectAgency}
           options={agencyOptions}
           onSelectOption={handleSelectAgency}
-          placeholder="Selecione a agência..."
+          placeholder={FinancialEntryFormKey.selectAgency}
         />
       )}
 
@@ -334,7 +339,7 @@ export default function UpsertReceivedCheckModal({
         inputType={InputType.Number}
         onChange={handleSetCheckNumber}
         value={receivedCheck.checkNumber}
-        name="Insira o número do cheque"
+        name={FinancialEntryFormKey.checkNumber}
       />
 
       <Input
@@ -343,7 +348,7 @@ export default function UpsertReceivedCheckModal({
         showCalendar={showCalendar}
         value={receivedCheck.goodForAt}
         onValueChange={handleSetGoodForAt}
-        name="Selecione a data do bom para"
+        name={FinancialEntryFormKey.goodForDate}
         onCalendarVisibilityChange={setShowCalendar}
       />
 
@@ -352,20 +357,20 @@ export default function UpsertReceivedCheckModal({
         inputType={InputType.Money}
         onChange={handleSetAmount}
         value={receivedCheck.amount}
-        name="Insira o valor do cheque"
+        name={FinancialEntryFormKey.checkAmount}
       />
 
       <Input
         className="flex-1"
         onChange={handleSetNotes}
         value={receivedCheck.notes}
-        name="Anotação de recebimento de cheque"
+        name={FinancialEntryFormKey.checkNotes}
         inputType={InputType.Annotation}
       />
 
       <div className="flex justify-end gap-2 pt-4">
         <Button
-          text="Cancelar"
+          text={GenericModalKey.cancel}
           onClick={onClose}
           status={ButtonStatusEnum.CANCEL}
         />
@@ -373,7 +378,7 @@ export default function UpsertReceivedCheckModal({
         <Button
           className="px-4 py-2"
           onClick={handleUpsertReceivedCheck}
-          text={isEdit ? "Atualizar" : "Confirmar"}
+          text={isEdit ? GenericModalKey.update : GenericModalKey.confirm}
           status={isEdit ? ButtonStatusEnum.UPDATE : ButtonStatusEnum.CONFIRM}
         />
       </div>

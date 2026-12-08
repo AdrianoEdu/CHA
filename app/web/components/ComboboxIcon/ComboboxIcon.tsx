@@ -7,6 +7,9 @@
 
 import { useState, type ReactNode } from "react";
 import { CheckIcon, ChevronDownIcon } from "../../icons";
+import { i18n } from "@/app/web/constants/i18n";
+
+const ComboBoxIconKey = i18n["Pt-Br"].Screen.UI.ComboBoxIcon;
 
 export interface ComboBoxIconOption {
   value: string;
@@ -31,7 +34,7 @@ export default function ComboBoxIcon({
   icon,
   options,
   value,
-  placeholder = "Selecione uma opção",
+  placeholder = ComboBoxIconKey.placeholder,
   onChange,
 }: ComboBoxIconProps) {
   const [isOpen, setIsOpen] = useState(false);

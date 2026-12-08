@@ -12,6 +12,17 @@ import { ENUM_I18N } from "./enum";
 import { SCREEN_I18N_BANK_SCREEN } from "./screen/BankScreen";
 import { SCREEN_I18N_CUSTOMER_SCREEN } from "./screen/CustomerScreen";
 import { REGEX_i18N } from "./Regex";
+import { SCREEN_I18N_UI } from "./screen/UI";
+import { SCREEN_I18N_EMPLOYEE_ADVANCED } from "./screen/EmployeeAdvanced";
+import { SCREEN_I18N_HOME } from "./screen/Home";
+import { SCREEN_I18N_SETTINGS } from "./screen/Settings";
+import { SCREEN_I18N_RECEIVED_CHECKS } from "./screen/ReceivedChecks";
+import { SCREEN_I18N_PAYMENTS } from "./screen/Payments";
+import { SCREEN_I18N_RECURRING_PAYMENTS } from "./screen/RecurringPayments";
+import { SCREEN_I18N_EMPLOYEE_SCREEN } from "./screen/EmployeeScreen";
+import { SCREEN_I18N_EMPLOYEE_REGISTER } from "./screen/EmployeeRegister";
+import { SCREEN_I18N_CASH_BOOK } from "./screen/CashBook";
+import { SCREEN_I18N_EMPLOYEE_COMPLEMENTARY } from "./screen/EmployeeComplementary";
 
 export const PtBr = {
   Components: {
@@ -71,7 +82,9 @@ export const PtBr = {
     },
   },
   Screen: {
+    UI: { ...SCREEN_I18N_UI },
     Login: {
+      button: "Entrar",
       Input: {
         labelUser: "Informe seu usuário",
         labelPassword: "Informe a sua senha",
@@ -87,6 +100,16 @@ export const PtBr = {
     BankStatement: { ...SCREEN_I18N_BANK_STATEMENT },
     CustomerScreen: { ...SCREEN_I18N_CUSTOMER_SCREEN },
     FinancialCategory: { ...SCREEN_I18N_FINANCIAL_CATEGORY },
+    EmployeeAdvanced: { ...SCREEN_I18N_EMPLOYEE_ADVANCED },
+    Home: { ...SCREEN_I18N_HOME },
+    Settings: { ...SCREEN_I18N_SETTINGS },
+    ReceivedChecks: { ...SCREEN_I18N_RECEIVED_CHECKS },
+    Payments: { ...SCREEN_I18N_PAYMENTS },
+    RecurringPayments: { ...SCREEN_I18N_RECURRING_PAYMENTS },
+    EmployeeScreen: { ...SCREEN_I18N_EMPLOYEE_SCREEN },
+    EmployeeRegister: { ...SCREEN_I18N_EMPLOYEE_REGISTER },
+    CashBook: { ...SCREEN_I18N_CASH_BOOK },
+    EmployeeComplementary: { ...SCREEN_I18N_EMPLOYEE_COMPLEMENTARY },
   },
   ENUM_I18N: { ...ENUM_I18N },
   REGEX_i18N: { ...REGEX_i18N },
