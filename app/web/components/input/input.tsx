@@ -8,10 +8,12 @@
 import { InputHTMLAttributes, useEffect, useState } from "react";
 import {
   formatCNPJ,
+  formatCheckNumber,
   formatCPF,
   formatMoney,
   formatPhone,
 } from "../../utils/inputFormatter";
+import { CHECK_NUMBER_MAX_LENGTH } from "../../constants/regex";
 import Calendar from "../calendar/calendar";
 
 export enum InputType {
@@ -25,6 +27,7 @@ export enum InputType {
   Number = "number",
   Password = "password",
   Annotation = "annotation",
+  CheckNumber = "checkNumber",
 }
 
 type BaseInputProps = Omit<
@@ -74,6 +77,7 @@ export default function Input({
     Record<InputType, (value: string) => { raw: string; formatted: string }>
   > = {
     [InputType.Money]: formatMoney,
+    [InputType.CheckNumber]: formatCheckNumber,
     [InputType.Cnpj]: formatCNPJ,
     [InputType.CPF]: formatCPF,
     [InputType.Phone]: formatPhone,
@@ -239,17 +243,17 @@ export default function Input({
   const calendarValue = onlyDay
     ? typeof rest.value === "number"
       ? new Date(
-          new Date().getFullYear(),
-          new Date().getMonth(),
-          Math.min(
-            rest.value,
-            new Date(
-              new Date().getFullYear(),
-              new Date().getMonth() + 1,
-              0,
-            ).getDate(),
-          ),
-        )
+        new Date().getFullYear(),
+        new Date().getMonth(),
+        Math.min(
+          rest.value,
+          new Date(
+            new Date().getFullYear(),
+            new Date().getMonth() + 1,
+            0,
+          ).getDate(),
+        ),
+      )
       : undefined
     : rest.value instanceof Date
       ? rest.value
@@ -275,14 +279,24 @@ export default function Input({
             onChange={handleOnPress}
             value={displayValue}
             rows={4}
-            className={`peer min-h-25 w-full resize-none rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 shadow-sm outline-none transition-colors placeholder:text-gray-400 hover:border-gray-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-100 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 ${
-              rest.className ?? ""
-            }`}
+            className={`peer min-h-25 w-full resize-none rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 shadow-sm outline-none transition-colors placeholder:text-gray-400 hover:border-gray-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-100 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 ${rest.className ?? ""
+              }`}
           />
         ) : (
           <input
             {...rest}
             id={rest.name}
+            inputMode={
+              inputType === InputType.CheckNumber ? "numeric" : rest.inputMode
+            }
+            pattern={
+              inputType === InputType.CheckNumber ? "[0-9]*" : rest.pattern
+            }
+            maxLength={
+              inputType === InputType.CheckNumber
+                ? CHECK_NUMBER_MAX_LENGTH
+                : rest.maxLength
+            }
             placeholder={rest.placeholder ?? " "}
             disabled={rest.disabled}
             onChange={handleOnPress}
@@ -293,9 +307,8 @@ export default function Input({
             }}
             type={resolveHtmlType(inputType)}
             value={displayValue}
-            className={`peer h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 shadow-sm outline-none transition-colors placeholder:text-gray-400 hover:border-gray-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-100 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 ${
-              rest.className ?? ""
-            }`}
+            className={`peer h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 shadow-sm outline-none transition-colors placeholder:text-gray-400 hover:border-gray-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-100 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 ${rest.className ?? ""
+              }`}
           />
         )}
 

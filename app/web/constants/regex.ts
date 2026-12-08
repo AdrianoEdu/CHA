@@ -10,3 +10,12 @@ export const Regex = {
   onlyCPF: /^\d{3}\.\d{3}\.\d{3}-\d{2}$/,
   onlyCNPJ: /^\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}$/,
 };
+
+export const CHECK_NUMBER_MAX_LENGTH = 13;
+
+export function isValidCheckNumber(value: string): boolean {
+  return (
+    Regex.onlyNumbers.test(value) &&
+    value.length <= CHECK_NUMBER_MAX_LENGTH
+  );
+}

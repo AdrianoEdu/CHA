@@ -68,6 +68,11 @@ export const MODAL_I18N = {
       value: "Valor",
       notes: 'Observações',
       customer: 'Recebido por',
+      recipient: "Destinatário / favorecido",
+      recipientType: "Tipo de destinatário",
+      employeeRecipient: "Funcionário",
+      otherRecipient: "Conta avulsa / terceiro",
+      selectEmployee: "Selecione o funcionário",
     },
     messages: {
       loadCategoriesError:
@@ -75,6 +80,8 @@ export const MODAL_I18N = {
       loadingCategories: "Carregando categorias...",
       requiredTitle: "Informe a descrição do lançamento.",
       requiredCategory: "Selecione uma categoria financeira.",
+      requiredRecipient: "Informe o destinatário do pagamento.",
+      requiredEmployeeRecipient: "Selecione o funcionário destinatário.",
       invalidValue: "Informe um valor válido.",
     },
   },

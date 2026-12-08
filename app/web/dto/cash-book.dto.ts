@@ -11,6 +11,8 @@ export type CreateCashBookDto = {
   file?: File;
   value: number;
   title: string;
+  recipientName?: string;
+  employeeId?: string;
   accountId: string;
   customerId: string;
   description: string;

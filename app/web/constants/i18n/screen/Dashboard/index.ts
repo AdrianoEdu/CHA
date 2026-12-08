@@ -1,0 +1,43 @@
+export const SCREEN_I18N_DASHBOARD = {
+  title: "Painel de indicadores",
+  description:
+    "Acompanhe os principais movimentos financeiros e dados dos funcionários.",
+  filters: {
+    title: "Período analisado",
+    startDate: "Data inicial",
+    endDate: "Data final",
+    apply: "Aplicar filtros",
+    last7Days: "7 dias",
+    last30Days: "30 dias",
+    last90Days: "90 dias",
+  },
+  indicators: {
+    bankInflows: "Entradas bancárias",
+    bankOutflows: "Saídas bancárias",
+    cashBookInflows: "Entradas no Livro Caixa",
+    cashBookOutflows: "Saídas do Livro Caixa",
+    payments: "Pagamentos efetuados",
+    advances: "Adiantamentos a funcionários",
+    receivedChecks: "Cheques recebidos",
+    records: "Registros no período",
+  },
+  charts: {
+    movements: "Movimentações por origem",
+    employeePayments: "Pagamentos e adiantamentos por funcionário",
+    checks: "Cheques por situação",
+    paymentsLegend: "Pagamentos",
+    advancesLegend: "Adiantamentos",
+    empty: "Sem movimentações para exibir neste período.",
+    noEmployeeData: "Nenhum pagamento ou adiantamento por funcionário.",
+    noCheckData: "Nenhum cheque encontrado neste período.",
+    received: "Recebidos",
+    finalized: "Finalizados",
+    cancelled: "Cancelados",
+  },
+  messages: {
+    invalidDateRange: "A data inicial não pode ser posterior à data final.",
+    loadError: "Não foi possível carregar os indicadores do período.",
+    retry: "Tentar novamente",
+  },
+  sidebar: "Painel de gráficos",
+} as const;

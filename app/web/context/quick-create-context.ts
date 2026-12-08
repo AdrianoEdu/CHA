@@ -26,7 +26,7 @@ export type QuickCreateResult =
   | { entity: "bank-account"; item: GetAccountDto }
   | {
       entity: "received-check";
-      item: { id: string; checkNumber: number };
+      item: { id: string; checkNumber: string };
     };
 
 export type QuickCreateTarget = {

@@ -18,7 +18,7 @@ export type ReceivedCheckDTO = {
   createdAt: Date;
   bank: GetBankDto;
   goodForAt?: Date;
-  checkNumber: number;
+  checkNumber: string;
   customer: GetCustomerDto;
   status: ReceivedCheckStatus;
 };
@@ -30,7 +30,7 @@ export type CreateReceivedCheckDTO = {
   agency?: string;
   goodForAt?: Date;
   customerId: string;
-  checkNumber: number;
+  checkNumber: string;
 };
 
 export type UpdateReceivedCheckDTO = {
@@ -42,7 +42,7 @@ export type UpdateReceivedCheckDTO = {
   bankId?: string;
   goodForAt?: Date;
   customerId?: string;
-  checkNumber?: number;
+  checkNumber?: string;
   status?: ReceivedCheckStatus;
 };
 
@@ -57,7 +57,7 @@ export type ReceivedCheckWhere = Omit<
   createdAt?: DateRangeFilter;
   bankId?: string;
   customerId?: string;
-  OR?: Array<{ checkNumber: number }>;
+  OR?: Array<{ checkNumber: string }>;
 };
 
 export type ReceivedCheckParams = PaginationDto<

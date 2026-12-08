@@ -42,10 +42,10 @@ export class ReceivedCheckController {
   async findByFilters(req: Request) {
     try {
       const { searchParams } = new URL(req.url);
-      const checkNumber = searchParams.get("checkNumber") ?? "";
+      const checkNumber = searchParams.get("checkNumber") ?? undefined;
 
       return receivedCheckService.findByFilters({
-        checkNumber: Number(checkNumber),
+        checkNumber,
       });
     } catch (error: any) {
       console.error("Erro ao buscar cheque recebido:", error);

@@ -25,6 +25,7 @@ import { SCREEN_I18N_CASH_BOOK } from "./screen/CashBook";
 import { SCREEN_I18N_EMPLOYEE_COMPLEMENTARY } from "./screen/EmployeeComplementary";
 import { SCREEN_I18N_REPORTS } from "./screen/Reports";
 import { SCREEN_I18N_QUICK_CREATE } from "./screen/QuickCreate";
+import { SCREEN_I18N_DASHBOARD } from "./screen/Dashboard";
 
 export const PtBr = {
   Components: {
@@ -87,6 +88,8 @@ export const PtBr = {
     UI: { ...SCREEN_I18N_UI },
     Login: {
       button: "Entrar",
+      loadingButton: "Entrando...",
+      loadingMessage: "Validando suas credenciais. Aguarde...",
       Input: {
         labelUser: "Informe seu usuário",
         labelPassword: "Informe a sua senha",
@@ -114,6 +117,7 @@ export const PtBr = {
     EmployeeComplementary: { ...SCREEN_I18N_EMPLOYEE_COMPLEMENTARY },
     Reports: { ...SCREEN_I18N_REPORTS },
     QuickCreate: { ...SCREEN_I18N_QUICK_CREATE },
+    Dashboard: { ...SCREEN_I18N_DASHBOARD },
   },
   ENUM_I18N: { ...ENUM_I18N },
   REGEX_i18N: { ...REGEX_i18N },

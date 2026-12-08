@@ -11,6 +11,7 @@ import { useAuth } from "../../providers/AuthProvider";
 import SideBarAction from "../sidebarAction/sidebarAction";
 import { SettingsIcon } from "../../icons";
 import { i18n } from "@/app/web/constants/i18n";
+import { FiBarChart2 } from "react-icons/fi";
 
 const SidebarKey = i18n["Pt-Br"].Screen.UI.Sidebar;
 
@@ -48,6 +49,14 @@ export default function SideBar() {
       </div>
 
       <nav className="flex-1 px-3 py-4 space-y-2 overflow-y-auto">
+        <Link
+          href="/web/view/home/dashboard"
+          className="flex items-center gap-3 rounded-lg bg-blue-700 px-4 py-3 font-medium text-white transition hover:bg-blue-600"
+        >
+          <FiBarChart2 aria-hidden="true" className="size-5 shrink-0" />
+          {SidebarKey.dashboard}
+        </Link>
+
         <SideBarAction
           title={SidebarKey.bank}
           isOpen={openMenu === "bank"}

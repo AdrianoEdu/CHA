@@ -25,9 +25,10 @@ import { useRefreshOnDataChange } from "@/app/web/utils/data-changes";
 const SelectReceivedChecksKey = i18n["Pt-Br"].Screen.UI.SelectReceivedChecks;
 
 export type SelectReceivedChecksProps = {
+  disabled?: boolean;
   selectedIds: string[];
   onChange: (ids: string[]) => void;
-  disabled?: boolean;
+  onTotalChange: (total: number) => void;
 };
 
 function formatCurrency(value: number): string {
@@ -46,6 +47,7 @@ function formatDate(value?: Date): string {
 export default function SelectReceivedChecks({
   selectedIds,
   onChange,
+  onTotalChange,
   disabled = false,
 }: SelectReceivedChecksProps) {
   const [checks, setChecks] = useState<ReceivedCheckDTO[]>([]);
@@ -140,6 +142,10 @@ export default function SelectReceivedChecks({
     (total, check) => total + check.amount,
     0,
   );
+
+  useEffect(() => {
+    onTotalChange(totalSelected);
+  }, [onTotalChange, totalSelected]);
 
   const handleToggle = (id: string): void => {
     if (disabled) return;

@@ -212,10 +212,9 @@ export default function ReceiveCheck() {
       setList: setReceivedCheckList,
       originalList: oldReceiveChecks,
       fetchFromApi: async (value) => {
-        const checkNumber = Number(value);
         const where: ReceivedCheckWhere | undefined =
-          /^\d+$/.test(value) && Number.isSafeInteger(checkNumber)
-            ? { OR: [{ checkNumber }] }
+          /^\d+$/.test(value)
+            ? { OR: [{ checkNumber: value }] }
             : undefined;
 
         const { count, receivedChecks } = await receiveCheckService.findAll({

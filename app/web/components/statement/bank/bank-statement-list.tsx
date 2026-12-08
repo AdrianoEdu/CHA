@@ -20,12 +20,6 @@ const GetIcon = ({ financialFlowType }: StyleComponentProps): JSX.Element => {
   return <ExpenseIcon />;
 };
 
-const getColor = (financialFlowType: FinancialFlowType): string => {
-  if (financialFlowType === FinancialFlowType.IN) return "green";
-
-  return "red";
-};
-
 const getStatusValue = (
   financialFlowType: FinancialFlowType,
   value: string,
@@ -35,12 +29,18 @@ const getStatusValue = (
   return `- R$ ${value}`;
 };
 
-const getCurrentValueByMovement = (value: number): string => {
+const getCurrentValueByMovement = (
+  financialFlowType: FinancialFlowType,
+  value: number,
+): string => {
   const currentFinancialEntryValue = currentValueByMovement;
 
-  currentValueByMovement = currentFinancialEntryValue - value;
+  currentValueByMovement =
+    financialFlowType === FinancialFlowType.IN
+      ? currentFinancialEntryValue - value
+      : currentFinancialEntryValue + value;
 
-  return `R$ ${Math.abs(currentFinancialEntryValue).toFixed(2)}`;
+  return `R$ ${currentFinancialEntryValue.toFixed(2)}`;
 };
 
 const FinancialEntryComponent = ({
@@ -61,7 +61,11 @@ const FinancialEntryComponent = ({
           >
             <div className="flex gap-4 items-center">
               <div
-                className={`h-12 w-12 rounded-full flex items-center justify-center bg-${getColor(financialCategory?.financialFlowType)}-100`}
+                className={`h-12 w-12 rounded-full flex items-center justify-center ${
+                  financialCategory?.financialFlowType === FinancialFlowType.IN
+                    ? "bg-green-100"
+                    : "bg-red-100"
+                }`}
               >
                 <GetIcon
                   financialFlowType={financialCategory?.financialFlowType}
@@ -87,7 +91,11 @@ const FinancialEntryComponent = ({
 
             <div className="text-right">
               <p
-                className={`text-xl font-bold text-${getColor(financialCategory?.financialFlowType)}-600`}
+                className={`text-xl font-bold ${
+                  financialCategory.financialFlowType === FinancialFlowType.IN
+                    ? "text-green-600"
+                    : "text-red-600"
+                }`}
               >
                 {getStatusValue(
                   financialCategory.financialFlowType,
@@ -96,7 +104,7 @@ const FinancialEntryComponent = ({
               </p>
 
               <p className="text-sm text-slate-500">
-                {`${StatementKey.provisionalBalance} ${getCurrentValueByMovement(value)}`}
+                {`${StatementKey.provisionalBalance} ${getCurrentValueByMovement(financialCategory.financialFlowType, value)}`}
               </p>
             </div>
           </div>

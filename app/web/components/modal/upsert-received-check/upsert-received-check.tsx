@@ -43,7 +43,7 @@ type ReceivedCheckForm = {
   amount: number;
   agency?: string;
   bankId?: string;
-  checkNumber: number;
+  checkNumber: string;
   customerId?: string;
   paidAt?: Date;
   goodForAt: Date;
@@ -95,7 +95,7 @@ export default function UpsertReceivedCheckModal({
     amount: data?.amount ?? 0,
     agency: data?.agency,
     bankId: data?.bankId,
-    checkNumber: data?.checkNumber ?? 0,
+    checkNumber: data?.checkNumber ?? "0",
     customerId: data?.customerId,
     paidAt: data?.paidAt,
     goodForAt: data?.goodForAt ?? new Date(),
@@ -200,10 +200,8 @@ export default function UpsertReceivedCheckModal({
     event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ): void => {
     const value = event.target.value;
-    const checkNumber = value.trim() ? Number(value) : 0;
-
     handleSetReceivedCheck({
-      checkNumber: Number.isFinite(checkNumber) ? checkNumber : 0,
+      checkNumber: value,
     });
   };
 
@@ -371,9 +369,8 @@ export default function UpsertReceivedCheckModal({
       )}
 
       <Input
-        type="number"
         className="flex-1"
-        inputType={InputType.Number}
+        inputType={InputType.CheckNumber}
         onChange={handleSetCheckNumber}
         value={receivedCheck.checkNumber}
         name={FinancialEntryFormKey.checkNumber}

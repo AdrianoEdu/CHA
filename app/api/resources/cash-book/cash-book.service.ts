@@ -13,6 +13,7 @@ import {
 } from "../../dto/CashBook/CashBook";
 import { databaseService } from "../../providers/database/DatabaseService";
 import { storageSrevice } from "../../providers/storage/storage.service";
+import { isValidCheckNumber } from "@/app/web/constants/regex";
 import { CashBookWithRelations } from "./type";
 
 class CashBookService {
@@ -25,6 +26,8 @@ class CashBookService {
       receivedCheck,
       receivedCheckIds,
       customerId,
+      recipientName,
+      employeeId,
       ...cashBookData
     } = data;
 
@@ -69,10 +72,29 @@ class CashBookService {
               );
             }
 
+            if (!isValidCheckNumber(receivedCheck.checkNumber)) {
+              throw new Error(
+                "O número do cheque deve conter de 1 a 13 dígitos.",
+              );
+            }
+
+            const checkAmountInCents = Math.round(
+              Number(receivedCheck.amount) * 100,
+            );
+            const cashBookAmountInCents = Math.round(
+              Number(cashBookData.value) * 100,
+            );
+
+            if (checkAmountInCents !== cashBookAmountInCents) {
+              throw new Error(
+                "O valor do cheque deve ser igual ao valor do lançamento no Livro Caixa.",
+              );
+            }
+
             const createdCheck = await tx.receivedCheck.create({
               data: {
                 checkNumber: receivedCheck.checkNumber,
-                amount: receivedCheck.amount,
+                amount: cashBookData.value,
                 agency: receivedCheck.agency,
                 goodForAt: receivedCheck.goodForAt,
                 notes: receivedCheck.notes,
@@ -109,15 +131,64 @@ class CashBookService {
             },
           } satisfies Prisma.CashBookCreateArgs);
 
-          if (
-            category.name === "Pagamento com cheque de terceiro" &&
-            receivedCheckIds?.length
-          ) {
-            await tx.receivedCheck.updateMany({
+          if (category.name === "Pagamento com cheque de terceiro") {
+            if (!receivedCheckIds?.length) {
+              throw new Error(
+                "Selecione ao menos um cheque para realizar este pagamento.",
+              );
+            }
+            if (!employeeId && !recipientName?.trim()) {
+              throw new Error(
+                "Informe o funcionário ou destinatário do pagamento.",
+              );
+            }
+
+            const uniqueReceivedCheckIds = [...new Set(receivedCheckIds)];
+            const checks = await tx.receivedCheck.findMany({
               where: {
                 id: {
-                  in: receivedCheckIds,
+                  in: uniqueReceivedCheckIds,
                 },
+              },
+              select: {
+                amount: true,
+                status: true,
+              },
+            });
+
+            if (checks.length !== uniqueReceivedCheckIds.length) {
+              throw new Error(
+                "Um ou mais cheques selecionados não foram encontrados.",
+              );
+            }
+
+            if (
+              checks.some(
+                (check) => check.status !== ReceivedCheckStatus.RECEIVED,
+              )
+            ) {
+              throw new Error(
+                "Só é possível utilizar cheques recebidos que ainda não foram finalizados.",
+              );
+            }
+
+            const checksTotalInCents = checks.reduce(
+              (total, check) => total + Math.round(Number(check.amount) * 100),
+              0,
+            );
+            const paymentValueInCents = Math.round(
+              Number(cashBook.value) * 100,
+            );
+
+            if (checksTotalInCents !== paymentValueInCents) {
+              throw new Error(
+                "O valor do pagamento deve corresponder à soma dos cheques selecionados.",
+              );
+            }
+
+            await tx.receivedCheck.updateMany({
+              where: {
+                id: { in: uniqueReceivedCheckIds },
               },
               data: {
                 status: ReceivedCheckStatus.FINALIZED,
@@ -127,10 +198,12 @@ class CashBookService {
             await tx.payment.create({
               data: {
                 name: cashBook.title,
+                recipientName: recipientName?.trim() || null,
                 amount: cashBook.value,
                 receivedChecks: {
-                  connect: receivedCheckIds.map((id) => ({ id })),
+                  connect: uniqueReceivedCheckIds.map((id) => ({ id })),
                 },
+                employeeId,
                 dueDate: cashBook.createdAt,
                 paidAt: cashBook.createdAt,
                 financialCategoryId: cashBook.financialCategoryId,
@@ -186,6 +259,8 @@ class CashBookService {
       file,
       receivedCheck: _receivedCheck,
       receivedCheckIds,
+      recipientName: _recipientName,
+      employeeId: _employeeId,
       ...cashBookData
     } = data;
 
@@ -307,6 +382,17 @@ class CashBookService {
             }),
           },
         });
+
+        if (isCheckReceipt && currentCashBook.receivedCheck) {
+          await tx.receivedCheck.update({
+            where: {
+              id: currentCashBook.receivedCheck.id,
+            },
+            data: {
+              amount: Number(cashBook.value),
+            },
+          });
+        }
 
         const account = await tx.account.findUniqueOrThrow({
           where: {

@@ -12,6 +12,7 @@ import { GetRecurringPaymentDto } from "../RecurringPayment/recurringPayment";
 
 export type CreatePaymentDto = {
   name: string;
+  recipientName?: string;
   dueDate: Date;
   paidAt?: Date;
   amount: number;
@@ -29,6 +30,7 @@ export type UpdatePaymentDto = Partial<CreatePaymentDto> & {
 export type GetPaymentDto = {
   id: string;
   name: string;
+  recipientName?: string | null;
   dueDate: Date;
   amount: number;
   createdAt: Date;

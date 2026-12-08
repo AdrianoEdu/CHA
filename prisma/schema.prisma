@@ -236,7 +236,7 @@ model CashBook {
 
 model ReceivedCheck {
   id          String              @id @default(uuid())
-  checkNumber Int
+  checkNumber String
   amount      Float
   agency      String
   goodForAt   DateTime?
@@ -275,6 +275,7 @@ model FinancialCategory {
 model Payment {
   id                  String            @id @default(uuid())
   name                String
+  recipientName       String?
   amount              Decimal           @db.Decimal(12, 2)
   dueDate             DateTime
   paidAt              DateTime?

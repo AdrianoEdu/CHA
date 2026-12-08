@@ -15,7 +15,7 @@ export type ReceivedCheckDTO = {
   createdAt: Date;
   agency: string;
   bank: GetBankDto;
-  checkNumber: number;
+  checkNumber: string;
   paidAt?: Date | null;
   notes?: string | null;
   goodForAt?: Date | null;
@@ -30,7 +30,7 @@ export type CreateReceivedCheckDTO = {
   notes?: string;
   goodForAt?: Date;
   customerId: string;
-  checkNumber: number;
+  checkNumber: string;
 };
 
 export type UpdateReceivedCheckDTO = {
@@ -38,10 +38,11 @@ export type UpdateReceivedCheckDTO = {
   paidAt?: Date;
   amount: number;
   notes?: string;
+  agency?: string;
   bankId?: string;
   goodForAt?: Date;
   customerId?: string;
-  checkNumber?: number;
+  checkNumber?: string;
   status?: ReceivedCheckStatus;
 };
 

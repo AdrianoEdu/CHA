@@ -41,6 +41,7 @@ export const SCREEN_I18N_UI = {
   },
   Sidebar: {
     welcome: "Bem-vindo:",
+    dashboard: "Painel de gráficos",
     bank: "Banco",
     bankRegistration: "Cadastro Banco",
     bankAccounts: "Contas Bancárias",

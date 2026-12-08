@@ -16,6 +16,7 @@ export interface GetAllEmployeeAdvanceDto {
   id: string;
   amount: number;
   createdAt: Date;
+  employeeId: string;
   reasonName: string;
 }
 

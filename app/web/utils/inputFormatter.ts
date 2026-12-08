@@ -3,10 +3,21 @@
 // Developed by Adriano Trentin Jr.
 // All rights reserved.
 
+import { CHECK_NUMBER_MAX_LENGTH } from "../constants/regex";
+
 export type FormatterResult = {
   raw: string;
   formatted: string;
 };
+
+export function formatCheckNumber(value: string): FormatterResult {
+  const raw = value.replace(/\D/g, "").slice(0, CHECK_NUMBER_MAX_LENGTH);
+
+  return {
+    raw,
+    formatted: raw,
+  };
+}
 
 export function formatCPF(value: string) {
   const raw = value.replace(/\D/g, "").slice(0, 11);

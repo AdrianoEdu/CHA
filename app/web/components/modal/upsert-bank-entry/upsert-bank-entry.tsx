@@ -6,7 +6,7 @@
 
 "use client";
 
-import { type JSX, useCallback, useEffect, useState } from "react";
+import { type JSX, useCallback, useEffect, useMemo, useState } from "react";
 
 import { AccountType, FinancialFlowType } from "@/app/web/constants/enum";
 import {
@@ -40,6 +40,7 @@ import {
 import useCustomers from "@/app/web/hook/customer";
 import useFinancialCategories from "@/app/web/hook/financialCategory";
 import useBanks from "@/app/web/hook/bank";
+import useEmployees from "@/app/web/hook/employee";
 import type { QuickCreateTarget } from "@/app/web/context/quick-create-context";
 
 export type UpsertFinancialEntryModalProps = {
@@ -49,6 +50,8 @@ export type UpsertFinancialEntryModalProps = {
   onUpdate: (data: UpdateFinancialEntryDto | UpdateCashBookDto) => void;
   onRegister: (data: CreateFinancialEntryDto | CreateCashBookDto) => void;
 };
+
+type PaymentRecipientType = "employee" | "other";
 
 type SelectOption = {
   id: string;
@@ -61,6 +64,8 @@ type FinancialEntryForm = {
   file?: File;
   value: number;
   title: string;
+  recipientName?: string;
+  employeeId?: string;
   createdAt?: Date;
   description: string;
   accountId?: string;
@@ -72,6 +77,13 @@ const { cancel, register, update } = i18n["Pt-Br"].Components.Modal.Generic;
 const { fields, messages } =
   i18n["Pt-Br"].Components.Modal.UpsertFinancialEntryModal;
 const FinancialEntryFormKey = i18n["Pt-Br"].Screen.UI.Forms.FinancialEntry;
+const paymentRecipientTypeOptions: {
+  id: PaymentRecipientType;
+  name: string;
+}[] = [
+  { id: "employee", name: fields.employeeRecipient },
+  { id: "other", name: fields.otherRecipient },
+];
 
 const initialFormData: FinancialEntryForm = {
   value: 0,
@@ -82,21 +94,6 @@ const initialFormData: FinancialEntryForm = {
   },
   description: "",
 };
-
-function parseMoneyToNumber(value: string): number {
-  if (!value.trim()) return 0;
-
-  const normalizedValue = value
-    .replace(/\s/g, "")
-    .replace(/R\$/g, "")
-    .replace(/\./g, "")
-    .replace(",", ".")
-    .trim();
-
-  const amount = Number(normalizedValue);
-
-  return Number.isFinite(amount) ? amount : 0;
-}
 
 export function UpsertFinancialEntryModal({
   data,
@@ -127,7 +124,17 @@ export function UpsertFinancialEntryModal({
 
   const { banks } = useBanks();
   const { customers } = useCustomers();
+  const { employees } = useEmployees();
   const { financialCategories } = useFinancialCategories();
+  const [paymentRecipientType, setPaymentRecipientType] =
+    useState<PaymentRecipientType>("other");
+  const employeeOptions = useMemo(
+    () =>
+      employees.flatMap((employee) =>
+        employee.id ? [{ id: employee.id, name: employee.name }] : [],
+      ),
+    [employees],
+  );
 
   const [financialEntry, setFinancialEntry] =
     useState<FinancialEntryForm>(() => {
@@ -259,6 +266,33 @@ export function UpsertFinancialEntryModal({
     }));
 
     setFormError("");
+  };
+
+  const handlePaymentCheckTotalChange = useCallback((total: number): void => {
+    setFinancialEntry((current) => ({
+      ...current,
+      value: total,
+    }));
+    setFormError("");
+  }, []);
+
+  const handlePaymentRecipientTypeChange = (
+    option?: { id: PaymentRecipientType; name: string },
+  ): void => {
+    if (!option) return;
+
+    setPaymentRecipientType(option.id);
+    handleSetFinancialEntry({
+      employeeId: undefined,
+      recipientName: undefined,
+    });
+  };
+
+  const handlePaymentEmployeeChange = (option?: SelectOption): void => {
+    handleSetFinancialEntry({
+      employeeId: option?.id,
+      recipientName: undefined,
+    });
   };
 
   const handleSetReceivedCheck = (
@@ -422,8 +456,36 @@ export function UpsertFinancialEntryModal({
       return;
     }
 
+    if (isPaymentCheck) {
+      const hasRecipient =
+        paymentRecipientType === "employee"
+          ? Boolean(financialEntry.employeeId)
+          : Boolean(financialEntry.recipientName?.trim());
+
+      if (!hasRecipient) {
+        setFormError(
+          paymentRecipientType === "employee"
+            ? messages.requiredEmployeeRecipient
+            : messages.requiredRecipient,
+        );
+        return;
+      }
+    }
+
     const payload = {
       title,
+      ...(isPaymentCheck
+        ? {
+            recipientName:
+              paymentRecipientType === "other"
+                ? financialEntry.recipientName?.trim()
+                : undefined,
+            employeeId:
+              paymentRecipientType === "employee"
+                ? financialEntry.employeeId
+                : undefined,
+          }
+        : {}),
       value: financialEntry.value,
       description: financialEntry.description,
       file: financialEntry.file,
@@ -432,6 +494,10 @@ export function UpsertFinancialEntryModal({
         ? { customerId: financialEntry.customer.id }
         : {}),
     };
+    const receivedCheckPayload =
+      isReceivedCheck && receivedCheck
+        ? { ...receivedCheck, amount: financialEntry.value }
+        : receivedCheck;
 
     if (financialEntry.id) {
       if (accountType === AccountType.CASHBOOK) {
@@ -440,7 +506,7 @@ export function UpsertFinancialEntryModal({
           id: financialEntry.id,
           accountId: financialEntry.accountId,
           customerId: financialEntry?.customer?.id,
-          receivedCheck,
+          receivedCheck: receivedCheckPayload,
           receivedCheckIds,
         });
 
@@ -462,7 +528,7 @@ export function UpsertFinancialEntryModal({
         ...payload,
         accountId: financialEntry.accountId ?? "",
         customerId: financialEntry?.customer?.id ?? "",
-        receivedCheck,
+        receivedCheck: receivedCheckPayload,
         receivedCheckIds,
       });
 
@@ -558,12 +624,11 @@ export function UpsertFinancialEntryModal({
 
                   <div className="min-w-0">
                     <Input
-                      type="number"
                       className="w-full"
-                      inputType={InputType.Number}
+                      inputType={InputType.CheckNumber}
                       onChange={(event) =>
                         handleSetReceivedCheck({
-                          checkNumber: Number(event.target.value),
+                          checkNumber: event.target.value,
                         })
                       }
                       value={receivedCheck?.checkNumber}
@@ -587,12 +652,13 @@ export function UpsertFinancialEntryModal({
                     <Input
                       className="w-full"
                       inputType={InputType.Money}
-                      onChange={(event) =>
-                        handleSetReceivedCheck({
-                          amount: parseMoneyToNumber(event.target.value),
-                        })
-                      }
-                      value={receivedCheck?.amount}
+                      value={receivedCheck?.amount ?? financialEntry.value}
+                      onValueChange={(value) => {
+                        if (typeof value !== "number") return;
+
+                        handleSetReceivedCheck({ amount: value });
+                        handleSetFinancialEntry({ value });
+                      }}
                       name={FinancialEntryFormKey.checkAmount}
                     />
                   </div>
@@ -616,11 +682,48 @@ export function UpsertFinancialEntryModal({
           )}
 
           {isPaymentCheck && (
-            <SelectReceivedChecks
-              selectedIds={receivedCheckIds}
-              onChange={setReceivedCheckIds}
-              disabled={loading}
-            />
+            <>
+              <ComboBox
+                options={paymentRecipientTypeOptions}
+                valueKey="id"
+                labelKey="name"
+                selected={paymentRecipientTypeOptions.find(
+                  ({ id }) => id === paymentRecipientType,
+                )}
+                name={fields.recipientType}
+                onSelectOption={handlePaymentRecipientTypeChange}
+              />
+              {paymentRecipientType === "employee" ? (
+                <ComboBox<SelectOption>
+                  options={employeeOptions}
+                  valueKey="id"
+                  labelKey="name"
+                  selected={employeeOptions.find(
+                    ({ id }) => id === financialEntry.employeeId,
+                  )}
+                  name={fields.recipient}
+                  placeholder={fields.selectEmployee}
+                  onSelectOption={handlePaymentEmployeeChange}
+                />
+              ) : (
+                <Input
+                  className="w-full"
+                  name={fields.recipient}
+                  value={financialEntry.recipientName ?? ""}
+                  onChange={(event) =>
+                    handleSetFinancialEntry({
+                      recipientName: event.target.value,
+                    })
+                  }
+                />
+              )}
+              <SelectReceivedChecks
+                selectedIds={receivedCheckIds}
+                onChange={setReceivedCheckIds}
+                onTotalChange={handlePaymentCheckTotalChange}
+                disabled={loading}
+              />
+            </>
           )}
 
           {loading && (
@@ -634,6 +737,7 @@ export function UpsertFinancialEntryModal({
             name={fields.value}
             inputType={InputType.Money}
             value={financialEntry.value}
+            disabled={isPaymentCheck || isReceivedCheck}
             onChange={handleValueChange}
           />
         </div>

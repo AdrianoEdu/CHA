@@ -46,6 +46,7 @@ const getColumns = ({
       render(row) {
         if (row.employee) return row.employee.name;
         if (row.customer) return row.customer.name;
+        return row.recipientName ?? "";
       },
     },
     {
