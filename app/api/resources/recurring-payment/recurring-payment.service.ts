@@ -41,9 +41,43 @@ class RecurringPaymentService {
       Prisma.RecurringPaymentOrderByWithRelationInput
     >,
   ): Promise<GetRecurringPaymentDtoParams> {
+    const search = params.search?.trim();
+    const where: Prisma.RecurringPaymentWhereInput | undefined = search
+      ? {
+          ...params.where,
+          AND: [
+            ...(Array.isArray(params.where?.AND)
+              ? params.where.AND
+              : params.where?.AND
+                ? [params.where.AND]
+                : []),
+            {
+              id: {
+                in: (
+                  await this.databaseService.$queryRaw<{ id: string }[]>`
+                    SELECT recurring_payment."id"
+                    FROM "recurring-payment" AS recurring_payment
+                    LEFT JOIN "employees" AS employee
+                      ON employee."id" = recurring_payment."employeeId"
+                    WHERE strpos(
+                      unaccent(lower(COALESCE(recurring_payment."name", ''))),
+                      unaccent(lower(${search}))
+                    ) > 0
+                    OR strpos(
+                      unaccent(lower(COALESCE(employee."name", ''))),
+                      unaccent(lower(${search}))
+                    ) > 0
+                  `
+                ).map(({ id }) => id),
+              },
+            },
+          ],
+        }
+      : params.where;
+
     const baseQuery: Prisma.RecurringPaymentFindManyArgs = {
       skip: params.skip,
-      where: params.where,
+      where,
       take: params.take,
       orderBy: params.orderBy,
     };

@@ -40,7 +40,12 @@ export type GetRecurringPaymentDtoParams = {
 
 export type RecurringPaymentParams = PaginationDto<RecurringPaymentWhere, any, any, any>;
 
-export type RecurringPaymentWhere = Partial<GetRecurringPaymentDto>;
+export type RecurringPaymentWhere = Omit<
+  Partial<GetRecurringPaymentDto>,
+  "employee"
+> & {
+  employeeId?: string;
+};
 
 
 export type RemoverRecurringPaymentDto = {

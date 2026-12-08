@@ -52,6 +52,7 @@ const options: SelectComboboxFinancialFlowTypeProps[] = (
 const accountTypeOptions: SelectComboboxAccountTypeProps[] = [
   { label: FinancialCategory.ACCOUNT_TYPE.BANK, value: AccountType.BANK },
   { label: FinancialCategory.ACCOUNT_TYPE.CASHBOOK, value: AccountType.CASHBOOK },
+  { label: FinancialCategory.ACCOUNT_TYPE.EMPLOYEE, value: AccountType.EMPLOYEE },
 ];
 
 type FinancialCategoryProps = {

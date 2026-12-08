@@ -50,7 +50,12 @@ export type RemoveReceivedCheckDto = {
   id: string;
 };
 
-export type ReceivedCheckWhere = Partial<ReceivedCheckDTO>;
+export type ReceivedCheckWhere = Omit<
+  Partial<ReceivedCheckDTO>,
+  "bank" | "customer"
+> & {
+  OR?: Array<{ checkNumber: number }>;
+};
 
 export type ReceivedCheckParams = PaginationDto<
   ReceivedCheckWhere,

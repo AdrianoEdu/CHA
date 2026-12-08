@@ -2,6 +2,7 @@ type PrismaPaginationParams<W, S, I, O> = {
   all?: boolean;
   skip?: number;
   take?: number;
+  search?: string;
   where?: W;
   select?: S;
   include?: I;
@@ -40,6 +41,7 @@ export function parsePrismaQuery<
 
     skip: parseNumber(searchParams.get("skip")),
     take: parseNumber(searchParams.get("take")),
+    search: searchParams.get("search") ?? undefined,
 
     where: parseJSON<W>(searchParams.get("where"), "where"),
     select: parseJSON<S>(searchParams.get("select"), "select"),

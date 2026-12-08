@@ -14,7 +14,11 @@ import Table, { TableColumn } from "@/app/web/components/table/table";
 import { EmployeePositionEnum, EntityProp } from "@/app/web/constants/enum";
 import { i18n } from "@/app/web/constants/i18n";
 import { UpdateAccountDto } from "@/app/web/dto/account.dto";
-import { CreateEmployeeDto, EmployeeDto } from "@/app/web/dto/employee.dto";
+import {
+  CreateEmployeeDto,
+  EmployeeDto,
+  EmployeeWhere,
+} from "@/app/web/dto/employee.dto";
 import { DeleteIcon, EnableIcon } from "@/app/web/icons";
 import DisableIcon from "@/app/web/icons/disable-icon";
 import EditIcon from "@/app/web/icons/edit-icon";
@@ -24,7 +28,7 @@ import { employeeService } from "@/app/web/services/employeeService/employeeServ
 import { GetEmployeePosition } from "@/app/web/utils/employee/employee";
 import { handleGenericFilter } from "@/app/web/utils/filters";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 
 const { UpsertEmployee, DeactiveEntity, RemoveEmployee } = i18n["Pt-Br"].Components.Modal;
@@ -42,8 +46,6 @@ export default function EmployeeScreen() {
   const [filter, setFilter] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [employeeList, setEmployeeList] = useState<EmployeeDto[]>([]);
-
-  const debounceRef = useRef<NodeJS.Timeout | null>(null);
 
   const { user } = useAuth();
   const router = useRouter();
@@ -198,11 +200,31 @@ export default function EmployeeScreen() {
       setList: setEmployeeList,
       originalList: oldEmployeeList,
       fetchFromApi: async (value) => {
+        const normalizeSearch = (text: string): string =>
+          text
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLocaleLowerCase("pt-BR")
+            .replace(/_/g, " ");
+        const normalizedValue = normalizeSearch(value);
+        const matchingPositions = Object.values(EmployeePositionEnum).filter(
+          (position) =>
+            normalizeSearch(position).includes(normalizedValue) ||
+            normalizeSearch(GetEmployeePosition[position]).includes(
+              normalizedValue,
+            ),
+        );
+        const searchConditions: NonNullable<EmployeeWhere["OR"]> =
+          matchingPositions.map((position) => ({
+            employeePosition: { position },
+          }));
+
         const { count, employee } = await employeeService.findAll({
           all: true,
           skip: currentSkip,
           take: takeEmployee,
-          where: { name: value },
+          search: value,
+          where: searchConditions.length ? { OR: searchConditions } : undefined,
           orderBy: { createdAt: "desc" },
         });
 
@@ -214,13 +236,8 @@ export default function EmployeeScreen() {
   };
 
   const handleSetFilterEmployeeName = (name: string) => {
-    if (debounceRef.current) {
-      clearTimeout(debounceRef.current);
-    }
-
-    debounceRef.current = setTimeout(() => {
-      setFilter(name);
-    }, 500);
+    setCurrentPage(1);
+    setFilter(name.trim());
   };
 
   const getColumns = (): TableColumn<EmployeeDto>[] => {

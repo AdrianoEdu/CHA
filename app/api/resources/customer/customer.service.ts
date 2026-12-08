@@ -41,9 +41,38 @@ class CustomerService {
       Prisma.CustomerOrderByWithRelationInput
     >,
   ): Promise<GetCustomerDtoParams> {
+    const search = params.search?.trim();
+    const where: Prisma.CustomerWhereInput | undefined = search
+      ? {
+          ...params.where,
+          OR: [
+            {
+              id: {
+                in: (
+                  await this.databaseService.$queryRaw<{ id: string }[]>`
+                    SELECT "id"
+                    FROM "customers"
+                    WHERE strpos(unaccent(lower(COALESCE("name", ''))), unaccent(lower(${search}))) > 0
+                    OR strpos(unaccent(lower(COALESCE("code", ''))), unaccent(lower(${search}))) > 0
+                    OR strpos(unaccent(lower(COALESCE("phone", ''))), unaccent(lower(${search}))) > 0
+                    OR strpos(unaccent(lower(COALESCE("email", ''))), unaccent(lower(${search}))) > 0
+                    OR strpos(unaccent(lower(COALESCE("address", ''))), unaccent(lower(${search}))) > 0
+                  `
+                ).map(({ id }) => id),
+              },
+            },
+            ...(Array.isArray(params.where?.OR)
+              ? params.where.OR
+              : params.where?.OR
+                ? [params.where.OR]
+                : []),
+          ],
+        }
+      : params.where;
+
     const baseQuery: Prisma.CustomerFindManyArgs = {
       skip: params.skip,
-      where: params.where,
+      where,
       take: params.take,
       orderBy: params.orderBy,
     };
@@ -55,7 +84,7 @@ class CustomerService {
       where: baseQuery.where,
     });
 
-    if (params.where)
+    if (where)
       return { count, customers: await this.findAllByFilters(baseQuery) };
 
     return { count, customers: await this.findMany(baseQuery) };

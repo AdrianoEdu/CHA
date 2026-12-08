@@ -42,9 +42,37 @@ class FinancialCategoryService {
       Prisma.FinancialCategoryOrderByWithRelationInput
     >,
   ): Promise<GetFinancialCategoryParamsDto> {
+    const search = params.search?.trim();
+    const where: Prisma.FinancialCategoryWhereInput | undefined = search
+      ? {
+          ...params.where,
+          AND: [
+            ...(Array.isArray(params.where?.AND)
+              ? params.where.AND
+              : params.where?.AND
+                ? [params.where.AND]
+                : []),
+            {
+              id: {
+                in: (
+                  await this.databaseService.$queryRaw<{ id: string }[]>`
+                    SELECT "id"
+                    FROM "financial_categories"
+                    WHERE strpos(
+                      unaccent(lower(COALESCE("name", ''))),
+                      unaccent(lower(${search}))
+                    ) > 0
+                  `
+                ).map(({ id }) => id),
+              },
+            },
+          ],
+        }
+      : params.where;
+
     const baseQuery: Prisma.FinancialCategoryFindManyArgs = {
       skip: params.skip,
-      where: params.where,
+      where,
       take: params.take,
       orderBy: params.orderBy,
     };
@@ -56,7 +84,7 @@ class FinancialCategoryService {
       where: baseQuery.where,
     });
 
-    if (params.where)
+    if (where)
       return {
         count,
         financialCategories: await this.findManyByFilters(baseQuery),

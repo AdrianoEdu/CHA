@@ -114,9 +114,39 @@ class EmployeeAdvanceService {
       Prisma.EmployeeAdvanceOrderByWithRelationInput
     >,
   ): Promise<GetEmployeeAdvanceDtoParams> {
+    const search = params.search?.trim();
+    const where: Prisma.EmployeeAdvanceWhereInput | undefined = search
+      ? {
+          ...params.where,
+          OR: [
+            {
+              id: {
+                in: (
+                  await this.databaseService.$queryRaw<{ id: string }[]>`
+                    SELECT employee_advance."id"
+                    FROM "employee_advances" AS employee_advance
+                    INNER JOIN "financial_categories" AS financial_category
+                      ON financial_category."id" = employee_advance."financialCategoryId"
+                    WHERE strpos(
+                      unaccent(lower(COALESCE(financial_category."name", ''))),
+                      unaccent(lower(${search}))
+                    ) > 0
+                  `
+                ).map(({ id }) => id),
+              },
+            },
+            ...(Array.isArray(params.where?.OR)
+              ? params.where.OR
+              : params.where?.OR
+                ? [params.where.OR]
+                : []),
+          ],
+        }
+      : params.where;
+
     const baseQuery: Prisma.EmployeeAdvanceFindManyArgs = {
       skip: params.skip,
-      where: params.where,
+      where,
       take: params.take,
       orderBy: params.orderBy,
     };
@@ -130,10 +160,10 @@ class EmployeeAdvanceService {
     }
 
     const count = await this.databaseService.employeeAdvance.count({
-      where: baseQuery.where,
+      where,
     });
 
-    const employeeAdvanced = params.where
+    const employeeAdvanced = where
       ? await this.findManyByFilters(baseQuery)
       : await this.findMany(baseQuery);
 

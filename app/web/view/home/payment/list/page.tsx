@@ -17,7 +17,7 @@ import { DeleteIcon } from "@/app/web/icons";
 import EditIcon from "@/app/web/icons/edit-icon";
 import { useModal } from "@/app/web/providers/ModalProvider";
 import { paymentService } from "@/app/web/services/paymentService/paymentService";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 import { i18n } from "@/app/web/constants/i18n";
 

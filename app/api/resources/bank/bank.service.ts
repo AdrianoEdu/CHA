@@ -37,9 +37,45 @@ class BankService {
       Prisma.BankOrderByWithRelationInput
     >,
   ): Promise<GetBankDtoParams> {
+    const search = params.search?.trim();
+    const where: Prisma.BankWhereInput | undefined = search
+      ? {
+          ...params.where,
+          OR: [
+            {
+              id: {
+                in: (
+                  await this.databaseService.$queryRaw<{ id: string }[]>`
+                    SELECT bank."id"
+                    FROM "banks" AS bank
+                    WHERE strpos(
+                      unaccent(lower(COALESCE(bank."name", ''))),
+                      unaccent(lower(${search}))
+                    ) > 0
+                    OR EXISTS (
+                      SELECT 1
+                      FROM unnest(bank."agencies") AS agency(value)
+                      WHERE strpos(
+                        unaccent(lower(agency.value)),
+                        unaccent(lower(${search}))
+                      ) > 0
+                    )
+                  `
+                ).map(({ id }) => id),
+              },
+            },
+            ...(Array.isArray(params.where?.OR)
+              ? params.where.OR
+              : params.where?.OR
+                ? [params.where.OR]
+                : []),
+          ],
+        }
+      : params.where;
+
     const baseQuery: Prisma.BankFindManyArgs = {
       skip: params.skip,
-      where: params.where,
+      where,
       take: params.take,
       orderBy: params.orderBy,
     };
@@ -51,7 +87,7 @@ class BankService {
       where: baseQuery.where,
     });
 
-    if (params.where)
+    if (where)
       return { count, banks: await this.findManyByFilters(baseQuery) };
 
     return { count, banks: await this.findMany(baseQuery) };

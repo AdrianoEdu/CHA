@@ -131,9 +131,49 @@ class ReceivedCheckService {
     count: number;
     receivedChecks: ReceivedCheckWithRelations[];
   }> {
+    const search = params.search?.trim();
+    const where: Prisma.ReceivedCheckWhereInput | undefined = search
+      ? {
+          ...params.where,
+          OR: [
+            {
+              id: {
+                in: (
+                  await this.databaseService.$queryRaw<{ id: string }[]>`
+                    SELECT received_check."id"
+                    FROM "received_checks" AS received_check
+                    LEFT JOIN "banks" AS bank
+                      ON bank."id" = received_check."bankId"
+                    LEFT JOIN "customers" AS customer
+                      ON customer."id" = received_check."customerId"
+                    WHERE strpos(
+                      unaccent(lower(COALESCE(received_check."agency", ''))),
+                      unaccent(lower(${search}))
+                    ) > 0
+                    OR strpos(
+                      unaccent(lower(COALESCE(bank."name", ''))),
+                      unaccent(lower(${search}))
+                    ) > 0
+                    OR strpos(
+                      unaccent(lower(COALESCE(customer."name", ''))),
+                      unaccent(lower(${search}))
+                    ) > 0
+                  `
+                ).map(({ id }) => id),
+              },
+            },
+            ...(Array.isArray(params.where?.OR)
+              ? params.where.OR
+              : params.where?.OR
+                ? [params.where.OR]
+                : []),
+          ],
+        }
+      : params.where;
+
     const baseQuery = {
       skip: params.skip,
-      where: params.where,
+      where,
       take: params.take,
       orderBy: params.orderBy,
       include: {
@@ -142,9 +182,7 @@ class ReceivedCheckService {
       },
     } satisfies Prisma.ReceivedCheckFindManyArgs;
 
-    const count = await this.databaseService.receivedCheck.count({
-      where: baseQuery.where,
-    });
+    const count = await this.databaseService.receivedCheck.count({ where });
 
     const receivedChecks =
       await this.databaseService.receivedCheck.findMany(baseQuery);

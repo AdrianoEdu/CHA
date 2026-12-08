@@ -35,6 +35,8 @@ export type GetCustomerDtoParams = {
   customers: GetCustomerDto[];
 };
 
-export type CustomerWhere = Partial<GetCustomerDto>;
+export type CustomerWhere = Partial<GetCustomerDto> & {
+  OR?: Array<{ numberId: number }>;
+};
 
 export type CustomerParams = PaginationDto<CustomerWhere, any, any, any>;

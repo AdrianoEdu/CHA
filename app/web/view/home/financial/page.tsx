@@ -34,6 +34,12 @@ const { FinancialCategory: FinancialCategoryComboboxKey } = i18n["Pt-Br"].Compon
 const { FinancialCategory: FinancialCategoryKey } = i18n["Pt-Br"].Screen.FinancialCategory;
 const { editTitle, registerTitle } = i18n["Pt-Br"].Components.Modal.UpsertFinancialCategory;
 
+const accountTypeLabels: Record<AccountType, string> = {
+  [AccountType.BANK]: FinancialCategoryComboboxKey.ACCOUNT_TYPE.BANK,
+  [AccountType.CASHBOOK]: FinancialCategoryComboboxKey.ACCOUNT_TYPE.CASHBOOK,
+  [AccountType.EMPLOYEE]: FinancialCategoryComboboxKey.ACCOUNT_TYPE.EMPLOYEE,
+};
+
 export default function FinancialCategory() {
   const [financialList, setFinancialList] =
     useState<GetFinancialCategoryDto[]>();
@@ -42,8 +48,6 @@ export default function FinancialCategory() {
 
   const { user } = useAuth();
   const { closeModal, openModal } = useModal();
-
-  const debounceRef = React.useRef<NodeJS.Timeout | null>(null);
 
   const isAdmin = user.role === UserRole.ADMIN;
 
@@ -61,13 +65,8 @@ export default function FinancialCategory() {
   }, [countFinancial]);
 
   function handleSetFilterChange(value: string) {
-    if (debounceRef.current) {
-      clearTimeout(debounceRef.current);
-    }
-
-    debounceRef.current = setTimeout(() => {
-      setFilter?.(value);
-    }, 500);
+    setCurrentPage(1);
+    setFilter(value.trim());
   }
 
   const handleOpenModalEditFinancialCategory = (
@@ -146,17 +145,12 @@ export default function FinancialCategory() {
       setList: setFinancialList,
       originalList: oldFinancialList,
       fetchFromApi: async (value) => {
-        // @ts-ignore
-        const filteredFields = {
-          name: { contains: value, mode: "insensitive" },
-        } as Partial<GetFinancialCategoryDto>;
-
         const { count, financialCategories } =
           await financialCategoryService.findAll({
             all: true,
             skip: currentSkip,
             take: takeFinancial,
-            where: filteredFields,
+            search: value,
           });
 
         countFinancial = count;
@@ -198,7 +192,7 @@ export default function FinancialCategory() {
       {
         label: FinancialCategoryKey.Table.columns.reference,
         render(row) {
-          return row.accountType === AccountType.BANK ? FinancialCategoryComboboxKey.ACCOUNT_TYPE.BANK : FinancialCategoryComboboxKey.ACCOUNT_TYPE.CASHBOOK;
+          return accountTypeLabels[row.accountType];
         },
       },
       {

@@ -11,6 +11,7 @@ import Table from "@/app/web/components/table/table";
 import {
   CreateEmployeeAdvanceDto,
   GetAllEmployeeAdvanceDto,
+  EmployeeAdvanceWhere,
 } from "@/app/web/dto/employee-advance.dto";
 import {
   GetEmployeeVacation,
@@ -295,6 +296,7 @@ export default function EmployeeAdvanced() {
       all: true,
       skip: currentSkip,
       take: takeEmployees,
+      where: { employeeId: id as string },
       orderBy: { createdAt: "desc" },
       include: { reason: { select: { name: true } } },
     });
@@ -312,21 +314,21 @@ export default function EmployeeAdvanced() {
       originalList: oldEmployeeAdvanceList,
       setList: setEmployeeAdvancedList,
       fetchFromApi: async (value) => {
-        const parsed = Number(value);
+        const where: EmployeeAdvanceWhere = { employeeId: id as string };
+        const amount = Number(value);
 
-        //@ts-ignore
-        const filteredFields: Partial<GetAllEmployeeAdvanceDto> = Number.isNaN(
-          parsed,
-        )
-          ? { reasonName: { value, mode: "insensitive" } }
-          : { amount: parsed };
+        if (Number.isFinite(amount)) {
+          where.OR = [{ amount }];
+        }
 
         const { count, employeeAdvanced } =
           await employeeAdvanceService.findAll({
             all: true,
             skip: currentSkip,
             take: takeEmployees,
-            where: filteredFields,
+            search: value,
+            where,
+            include: { financialCategory: { select: { name: true } } },
           });
 
         countEmployees = count;
@@ -334,6 +336,11 @@ export default function EmployeeAdvanced() {
         return { count, data: employeeAdvanced };
       },
     });
+  };
+
+  const handleSetFilterAdvance = (value: string): void => {
+    setCurrentPage(1);
+    setFilter(value.trim());
   };
 
   useEffect(() => {
@@ -345,7 +352,7 @@ export default function EmployeeAdvanced() {
     }
 
     onHandleGetAllEmployeeAdvanced(currentPage);
-  }, [currentPage, filter, activeTab]);
+  }, [currentPage, filter, activeTab, id]);
 
   useEffect(() => {
     if (activeTab !== "vacation") return;
@@ -668,7 +675,7 @@ export default function EmployeeAdvanced() {
           showAddButton={false}
           currentPage={currentPage}
           rows={employeeAdvanceList}
-          onFilterChange={setFilter}
+          onFilterChange={handleSetFilterAdvance}
           title={EmployeeAdvancedKey.additionalInfo}
           countRows={currentCountEmployees}
           onActionClicked={onHandleActionClick}

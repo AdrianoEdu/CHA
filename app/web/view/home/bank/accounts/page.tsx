@@ -13,6 +13,7 @@ import Table, { TableColumn } from "@/app/web/components/table/table";
 import { AccountType } from "@/app/web/constants/enum";
 import { i18n } from "@/app/web/constants/i18n";
 import {
+  AccountWhere,
   CreateAccountDto,
   GetAccountDto,
   UpdateAccountDto,
@@ -22,7 +23,7 @@ import EditIcon from "@/app/web/icons/edit-icon";
 import { useModal } from "@/app/web/providers/ModalProvider";
 import { accountService } from "@/app/web/services/accountService/acountService";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 
 let countAccounts = 0;
@@ -34,20 +35,27 @@ const { AccountScreen: AccountScreenKey } = i18n['Pt-Br'].Screen.AccountScreen;
 export default function AccountScreen() {
   const router = useRouter();
   const [currentPage, setCurrentPage] = useState(1);
+  const [filter, setFilter] = useState("");
   const [list, setList] = useState<GetAccountDto[]>();
 
   const { openModal, closeModal } = useModal();
 
   useEffect(() => {
     handleFindAccounts(currentPage);
-  }, []);
+  }, [currentPage, filter]);
+
+  const currentCountAccounts = useMemo(() => countAccounts, [countAccounts]);
 
   const handleFindAccounts = async (page: number) => {
     const currentSkip = (page - 1) * takeAccounts;
+    const where: AccountWhere = {
+      accountType: AccountType.BANK,
+    };
 
     const { count, account } = await accountService.findAll({
       all: true,
       skip: currentSkip,
+      search: filter.trim() || undefined,
       select: {
         id: true,
         bank: true,
@@ -58,13 +66,18 @@ export default function AccountScreen() {
       },
       take: takeAccounts,
       orderBy: { createdAt: "desc" },
-      where: { accountType: AccountType.BANK },
+      where,
     });
 
     setList(account);
     oldAccountList = account;
 
     countAccounts = count;
+  };
+
+  const handleFilterAccounts = (value: string): void => {
+    setCurrentPage(1);
+    setFilter(value.trim());
   };
 
   const navigateBankStatement = (row: GetAccountDto): void => {
@@ -181,10 +194,15 @@ export default function AccountScreen() {
   return (
     <div>
       <Table
+        enableFilter
         rows={list}
         columns={getColumns()}
         title={AccountScreenKey.title}
+        take={takeAccounts}
         currentPage={currentPage}
+        countRows={currentCountAccounts}
+        onPageChange={setCurrentPage}
+        onFilterChange={handleFilterAccounts}
         onRowClick={navigateBankStatement}
         onActionClicked={handleOpenModalUpsertAccount}
       />

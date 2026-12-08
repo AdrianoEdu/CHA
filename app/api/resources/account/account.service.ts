@@ -61,24 +61,58 @@ class AccountService {
     select,
     include,
     orderBy,
+    search,
   }: PaginationDto<
     Prisma.AccountWhereInput,
     Prisma.AccountSelect,
     Prisma.AccountInclude,
     Prisma.AccountOrderByWithRelationInput
   >): Promise<GetAccountParamsDto> {
+    const searchTerm = search?.trim();
+    const queryWhere: Prisma.AccountWhereInput | undefined = searchTerm
+      ? {
+          ...where,
+          AND: [
+            ...(Array.isArray(where?.AND)
+              ? where.AND
+              : where?.AND
+                ? [where.AND]
+                : []),
+            {
+              id: {
+                in: (
+                  await this.databaseService.$queryRaw<{ id: string }[]>`
+                    SELECT account."id"
+                    FROM "Account" AS account
+                    LEFT JOIN "banks" AS bank ON bank."id" = account."bankId"
+                    WHERE strpos(
+                      unaccent(lower(COALESCE(account."accountNumber", ''))),
+                      unaccent(lower(${searchTerm}))
+                    ) > 0
+                    OR strpos(
+                      unaccent(lower(COALESCE(bank."name", ''))),
+                      unaccent(lower(${searchTerm}))
+                    ) > 0
+                  `
+                ).map(({ id }) => id),
+              },
+            },
+          ],
+        }
+      : where;
+
     const baseQuery: Prisma.AccountFindManyArgs = {
       skip,
-      where,
+      where: queryWhere,
       select,
       include,
       take,
       orderBy,
     };
 
-    const count = await this.databaseService.account.count({ where });
+    const count = await this.databaseService.account.count({ where: queryWhere });
 
-    if (where) return { count, account: await this.findMany(baseQuery) };
+    if (queryWhere) return { count, account: await this.findMany(baseQuery) };
 
     return { count, account: await this.findMany(baseQuery) };
   }

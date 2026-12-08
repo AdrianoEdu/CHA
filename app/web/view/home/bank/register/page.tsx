@@ -11,14 +11,14 @@ import RemoveModal from "@/app/web/components/modal/remove-employee/remove-emplo
 import BankModal from "@/app/web/components/modal/upsert-bank/upsert-bank";
 import Table, { TableColumn } from "@/app/web/components/table/table";
 import { i18n } from "@/app/web/constants/i18n";
-import { GetBankDto } from "@/app/web/dto/bank.dto";
+import { BankWhere, GetBankDto } from "@/app/web/dto/bank.dto";
 import { DeleteIcon } from "@/app/web/icons";
 import EditIcon from "@/app/web/icons/edit-icon";
 import { useAuth } from "@/app/web/providers/AuthProvider";
 import { useModal } from "@/app/web/providers/ModalProvider";
 import { bankService } from "@/app/web/services/bankService/bankService";
 import { handleGenericFilter } from "@/app/web/utils/filters";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 
 let countBank = 0;
@@ -35,8 +35,6 @@ export default function BankScreen() {
   const [filter, setFilter] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [listBank, setListBank] = useState<GetBankDto[]>([]);
-
-  const debounceRef = useRef<NodeJS.Timeout | null>(null);
 
   const isAdmin = user?.role === UserRole.ADMIN;
 
@@ -77,18 +75,14 @@ export default function BankScreen() {
       filter,
       setList: setListBank,
       fetchFromApi: async (value) => {
-        const parsed = Number(value);
-
-        // @ts-ignore
-        const filteredFields: Partial<GetBankDto> = Number.isNaN(parsed)
-          ? { name: { contains: value, mode: "insensitive" } }
-          : { agencies: [Number(value)] };
+        const where: BankWhere = { OR: [{ agencies: { has: value } }] };
 
         const { count, banks } = await bankService.findAll({
           all: true,
           take: takeBank,
           skip: currentSkip,
-          where: filteredFields,
+          search: value,
+          where,
         });
 
         countBank = count;
@@ -157,14 +151,8 @@ export default function BankScreen() {
   };
 
   const handleSetFilterBankName = (name: string) => {
-    if (debounceRef.current) {
-      clearTimeout(debounceRef.current);
-    }
-
-    debounceRef.current = setTimeout(() => {
-      if (name === "") setCurrentPage(1);
-      setFilter(name);
-    }, 500);
+    setCurrentPage(1);
+    setFilter(name.trim());
   };
 
   const getColumns = (): TableColumn<GetBankDto>[] => {

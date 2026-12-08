@@ -25,7 +25,9 @@ export type UpdateBankDto = {
   agencies?: string[];
 };
 
-export type BankWhere = Partial<GetBankDto>;
+export type BankWhere = Partial<GetBankDto> & {
+  OR?: Array<{ agencies: { has: string } }>;
+};
 
 export type BankParams = PaginationDto<BankWhere, any, any, any>;
 

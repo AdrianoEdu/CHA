@@ -67,7 +67,7 @@ export default function UpsertCustomerModal({
       address: data.address,
     });
 
-    setStatus((data.code?.length ?? 0) > 14);
+    setStatus((data.code?.replace(/\D/g, "").length ?? 0) === 14);
   }, [data]);
 
   const handleUpsertCustomer = (): void => {

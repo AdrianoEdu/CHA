@@ -65,7 +65,7 @@ export function formatPhone(value: string): {
 }
 
 export function formatCNPJ(value: string) {
-  const raw = value.replace(/\D/g, "");
+  const raw = value.replace(/\D/g, "").slice(0, 14);
 
   const formatted = raw
     .replace(/^(\d{2})(\d)/, "$1.$2")

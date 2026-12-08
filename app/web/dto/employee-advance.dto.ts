@@ -30,7 +30,13 @@ export interface UpdateEmployeeAdvanveDto {
 export interface SendEmployeeAdvanceDto
   extends ActionDto, GetAllEmployeeAdvanceDto { }
 
-export type EmployeeAdvanceWhere = Partial<GetAllEmployeeAdvanceDto>;
+export type EmployeeAdvanceWhere = Omit<
+  Partial<GetAllEmployeeAdvanceDto>,
+  "reasonName"
+> & {
+  employeeId?: string;
+  OR?: Array<{ amount: number }>;
+};
 
 export type EmployeeAdvanceParams = PaginationDto<
   EmployeeAdvanceWhere,

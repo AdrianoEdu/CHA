@@ -14,6 +14,7 @@ import Table, { TableColumn } from "@/app/web/components/table/table";
 import {
   CreateCustomerDto,
   GetCustomerDto,
+  CustomerWhere,
   UpdateCustomerDto,
 } from "@/app/web/dto/customer.dto";
 import { DisabledIcon, EnableIcon } from "@/app/web/icons";
@@ -21,10 +22,13 @@ import { useAuth } from "@/app/web/providers/AuthProvider";
 import { useModal } from "@/app/web/providers/ModalProvider";
 import { customerService } from "@/app/web/services/customerService/customerService";
 import { handleGenericFilter } from "@/app/web/utils/filters";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 import EditIcon from "@/app/web/icons/edit-icon";
-import { maskPhone } from "@/app/web/utils/customer/customer";
+import {
+  formatCustomerDocument,
+  maskPhone,
+} from "@/app/web/utils/customer/customer";
 import UpdateStatusEntityModal from "@/app/web/components/modal/update-status-entity/update-status-entity";
 import { EntityProp } from "@/app/web/constants/enum";
 import { i18n } from "@/app/web/constants/i18n";
@@ -43,8 +47,6 @@ export default function Customer() {
   const [filter, setFilter] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [customerList, setCustomerList] = useState<GetCustomerDto[]>([]);
-
-  const debounceRef = useRef<NodeJS.Timeout | null>(null);
 
   const { user } = useAuth();
   const { customers } = useCustomers();
@@ -132,18 +134,17 @@ export default function Customer() {
       originalList: oldCustomerList,
       setList: setCustomerList,
       fetchFromApi: async (value) => {
-        const parsed = Number(value);
-
-        // @ts-ignore
-        const filteredFields: Partial<GetCustomerDto> = Number.isNaN(parsed)
-          ? { name: { contains: value, mode: "insensitive" } }
-          : { numberId: parsed };
+        const numberId = Number(value);
+        const where: CustomerWhere | undefined = Number.isSafeInteger(numberId)
+          ? { OR: [{ numberId }] }
+          : undefined;
 
         const { count, customers } = await customerService.findAll({
           skip: currentSkip,
           all: true,
           take: takeCustomers,
-          where: filteredFields,
+          search: value,
+          where,
         });
 
         countCustomers = count;
@@ -154,15 +155,8 @@ export default function Customer() {
   };
 
   const handleSetFilterCustomerName = (name: string) => {
-    if (debounceRef.current) {
-      clearTimeout(debounceRef.current);
-    }
-
-    debounceRef.current = setTimeout(() => {
-      if (name === "") setCurrentPage(1);
-
-      setFilter(name);
-    }, 500);
+    setCurrentPage(1);
+    setFilter(name.trim());
   };
 
   const handleOpenModalEditCustomer = (
@@ -218,7 +212,10 @@ export default function Customer() {
       { label: TableKey.columns.phone, render: (row) => maskPhone(row.phone ?? "") },
       { label: TableKey.columns.address, accessor: "address" },
       { label: TableKey.columns.email, accessor: "email" },
-      { label: TableKey.columns.cnpj, accessor: "code" },
+      {
+        label: TableKey.columns.cnpj,
+        render: (row) => formatCustomerDocument(row.code),
+      },
       {
         label: TableKey.columns.active,
         accessor: "isActive",

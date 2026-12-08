@@ -18,6 +18,7 @@ export const COMBOBOX_I18N = {
     ACCOUNT_TYPE: {
       BANK: "Banco",
       CASHBOOK: "Livro Caixa",
+      EMPLOYEE: "Funcionário",
     },
     INPUT_NAME: "Infome a categoria financeira",
   }

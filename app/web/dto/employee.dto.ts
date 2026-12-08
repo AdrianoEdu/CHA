@@ -36,7 +36,9 @@ export type UpdateEmployeeDto = Partial<CreateEmployeeDto> & {
   id: string;
 };
 
-export type EmployeeWhere = Partial<EmployeeDto>;
+export type EmployeeWhere = Partial<EmployeeDto> & {
+  OR?: Array<{ employeePosition: { position: EmployeePositionEnum } }>;
+};
 
 export type EmployeeParams = PaginationDto<EmployeeWhere, any, any, any>;
 

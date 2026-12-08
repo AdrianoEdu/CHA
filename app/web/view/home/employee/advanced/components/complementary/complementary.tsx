@@ -14,7 +14,7 @@ import EditIcon from '@/app/web/icons/edit-icon';
 import { useModal } from '@/app/web/providers/ModalProvider';
 import { recurringPaymentService } from '@/app/web/services/recurringPaymentService/recurringPaymentService';
 import { handleGenericFilter } from '@/app/web/utils/filters';
-import React, { JSX, useEffect, useMemo, useRef, useState } from 'react'
+import React, { JSX, useEffect, useMemo, useState } from 'react'
 import { toast } from 'react-toastify';
 
 type ComplementaryProps = {
@@ -70,8 +70,6 @@ export default function Complementary({ employeeId }: Readonly<ComplementaryProp
 
   const { openModal, closeModal } = useModal();
 
-  const debounceRef = useRef<NodeJS.Timeout | null>(null);
-
   useEffect(() => {
     if (filter) {
       handleFilterRecurringPayment(currentPage);
@@ -79,7 +77,7 @@ export default function Complementary({ employeeId }: Readonly<ComplementaryProp
     }
 
     handleFindRecurringPayment(currentPage);
-  }, [currentPage, filter]);
+  }, [currentPage, employeeId, filter]);
 
   const currentCountRecurringPayment = useMemo(() => {
     return countRecurringPayment;
@@ -92,6 +90,7 @@ export default function Complementary({ employeeId }: Readonly<ComplementaryProp
       all: true,
       skip: currentSkip,
       take: takeRecurringPayment,
+      where: { employeeId },
       orderBy: { createdAt: "desc" },
     });
 
@@ -109,18 +108,12 @@ export default function Complementary({ employeeId }: Readonly<ComplementaryProp
       filter,
       setList: setEmployeeRecurringPayment,
       fetchFromApi: async (value) => {
-        const parsed = Number(value);
-
-        // @ts-ignore
-        const filteredFields: Partial<GetRecurringPaymentDto> = Number.isNaN(parsed)
-          ? { name: { contains: value, mode: "insensitive" } }
-          : { agencies: [Number(value)] };// avaliar esse cara
-
         const { count, recurringPayment } = await recurringPaymentService.findAll({
           all: true,
           take: takeRecurringPayment,
           skip: currentSkip,
-          where: filteredFields,
+          search: value,
+          where: { employeeId },
         });
 
         countRecurringPayment = count;
@@ -182,14 +175,8 @@ export default function Complementary({ employeeId }: Readonly<ComplementaryProp
   }
 
   const handleSetFilterName = (name: string) => {
-    if (debounceRef.current) {
-      clearTimeout(debounceRef.current);
-    }
-
-    debounceRef.current = setTimeout(() => {
-      if (name === "") setCurrentPage(1);
-      setFilter(name);
-    }, 500);
+    setCurrentPage(1);
+    setFilter(name.trim());
   };
 
   return <div className="flex flex-col">
@@ -204,10 +191,14 @@ export default function Complementary({ employeeId }: Readonly<ComplementaryProp
     </div>
 
     <Table
+      enableFilter
       currentPage={currentPage}
+      take={takeRecurringPayment}
+      onPageChange={setCurrentPage}
       rows={employeeRecurringPayment}
       title={ComplementaryKey.tableTitle}
       onFilterChange={handleSetFilterName}
+      countRows={currentCountRecurringPayment}
       columns={getColumns({
         edit: handleOpenModalEditRecurringPayment,
         remove: handleOpenModalRemoveRecurringPayment

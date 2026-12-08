@@ -13,14 +13,14 @@ export const SCREEN_I18N_CUSTOMER_SCREEN = {
       phone: 'Telefone',
       address: 'Endereço',
       email: 'Email',
-      cnpj: 'CNPJ',
+      cnpj: 'CPF/CNPJ',
       active: 'Ativo?',
       actions: 'Ações',
     },
   },
   register: {
     title: 'Novo cliente',
-    legalEntity: "Pessoal jurídica?",
+    legalEntity: "Pessoa jurídica?",
   },
   label: {
     customerName: 'Inserir nome',

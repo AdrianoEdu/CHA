@@ -18,7 +18,7 @@ import EditIcon from "@/app/web/icons/edit-icon";
 import { useModal } from "@/app/web/providers/ModalProvider";
 import { recurringPaymentService } from "@/app/web/services/recurringPaymentService/recurringPaymentService";
 import { handleGenericFilter } from "@/app/web/utils/filters";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 import { i18n } from "@/app/web/constants/i18n";
 
@@ -79,8 +79,6 @@ export default function ReceiveCheck() {
     useState<GetRecurringPaymentDto[]>();
 
   const { closeModal, openModal } = useModal();
-
-  const debounceRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     if (filter) {
@@ -159,7 +157,7 @@ export default function ReceiveCheck() {
         const { count, recurringPayment } =
           await recurringPaymentService.findAll({
             skip: currentSkip,
-            where: { name: value },
+            search: value,
             take: takeRecurringPayment,
           });
 
@@ -171,15 +169,8 @@ export default function ReceiveCheck() {
   };
 
   const handleFilterRecurringPaymentTable = (dataFilter: string): void => {
-    if (debounceRef.current) {
-      clearTimeout(debounceRef.current);
-    }
-
-    debounceRef.current = setTimeout(() => {
-      if (dataFilter === "") setCurrentPage(1);
-
-      setFilter(dataFilter);
-    }, 500);
+    setCurrentPage(1);
+    setFilter(dataFilter.trim());
   };
 
   const handleGetAllRecurringPayment = async (

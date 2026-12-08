@@ -13,6 +13,7 @@ import { i18n } from "@/app/web/constants/i18n";
 import {
   CreateReceivedCheckDTO,
   ReceivedCheckDTO,
+  ReceivedCheckWhere,
   UpdateReceivedCheckDTO,
 } from "@/app/web/dto/receive-check.dto";
 import { DeleteIcon } from "@/app/web/icons";
@@ -20,7 +21,7 @@ import EditIcon from "@/app/web/icons/edit-icon";
 import { useModal } from "@/app/web/providers/ModalProvider";
 import { receiveCheckService } from "@/app/web/services/receiveCheckService/receiveCheckService";
 import { handleGenericFilter } from "@/app/web/utils/filters";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 
 let oldReceiveChecks: ReceivedCheckDTO[] = [];
@@ -121,8 +122,6 @@ export default function ReceiveCheck() {
 
   const { closeModal, openModal } = useModal();
 
-  const debounceRef = useRef<NodeJS.Timeout | null>(null);
-
   useEffect(() => {
     if (filter) {
       handleFilterReceivedCheck(currentPage);
@@ -213,10 +212,15 @@ export default function ReceiveCheck() {
       originalList: oldReceiveChecks,
       fetchFromApi: async (value) => {
         const checkNumber = Number(value);
+        const where: ReceivedCheckWhere | undefined =
+          /^\d+$/.test(value) && Number.isSafeInteger(checkNumber)
+            ? { OR: [{ checkNumber }] }
+            : undefined;
 
         const { count, receivedChecks } = await receiveCheckService.findAll({
           skip: currentSkip,
-          where: { checkNumber },
+          search: value,
+          where,
           take: takeReceivedCheck,
         });
 
@@ -228,15 +232,8 @@ export default function ReceiveCheck() {
   };
 
   const handleFilterReceivedCheckTable = (dataFilter: string): void => {
-    if (debounceRef.current) {
-      clearTimeout(debounceRef.current);
-    }
-
-    debounceRef.current = setTimeout(() => {
-      if (dataFilter === "") setCurrentPage(1);
-
-      setFilter(dataFilter);
-    }, 500);
+    setCurrentPage(1);
+    setFilter(dataFilter.trim());
   };
 
   const handleGetAllReceivedChecks = async (

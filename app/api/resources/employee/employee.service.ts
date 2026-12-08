@@ -70,9 +70,41 @@ class EmployeeService {
       Prisma.EmployeeOrderByWithRelationInput
     >,
   ): Promise<GetEmployeeDtoParams> {
+    const search = params.search?.trim();
+    const where: Prisma.EmployeeWhereInput | undefined = search
+      ? {
+          ...params.where,
+          OR: [
+            {
+              id: {
+                in: (
+                  await this.databaseService.$queryRaw<{ id: string }[]>`
+                    SELECT "id"
+                    FROM "employees"
+                    WHERE strpos(
+                      unaccent(lower(COALESCE("name", ''))),
+                      unaccent(lower(${search}))
+                    ) > 0
+                    OR strpos(
+                      unaccent(lower(COALESCE("document", ''))),
+                      unaccent(lower(${search}))
+                    ) > 0
+                  `
+                ).map(({ id }) => id),
+              },
+            },
+            ...(Array.isArray(params.where?.OR)
+              ? params.where.OR
+              : params.where?.OR
+                ? [params.where.OR]
+                : []),
+          ],
+        }
+      : params.where;
+
     const baseQuery: Prisma.EmployeeFindManyArgs = {
       skip: params.skip,
-      where: params.where,
+      where,
       take: params.take,
       orderBy: params.orderBy,
     };
@@ -84,7 +116,7 @@ class EmployeeService {
     if (params.select) baseQuery.select = params.select;
     if (params.include) baseQuery.include = params.include;
 
-    if (params.where)
+    if (where)
       return { count, employee: await this.findManyByFilters(baseQuery) };
 
     return { count, employee: await this.findAll(baseQuery) };

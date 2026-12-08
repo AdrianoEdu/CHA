@@ -4,6 +4,8 @@
 // All rights reserved.
 
 import { CreateCustomerDto, UpdateCustomerDto } from "../../dto/customer.dto";
+import { Regex } from "../../constants/regex";
+import { formatCNPJ, formatCPF } from "../inputFormatter";
 
 type ValidateCustomerFormProps = {
   customer: UpdateCustomerDto | CreateCustomerDto;
@@ -14,15 +16,27 @@ export function validateCustomerForm({
   customer,
   maxLength,
 }: ValidateCustomerFormProps): boolean {
+  const document = formatCustomerDocument(customer.code ?? "");
+  const documentRegex = maxLength === 18 ? Regex.onlyCNPJ : Regex.onlyCPF;
+
   return (
     !!customer.numberId &&
     !!customer.name?.trim() &&
-    !!customer.code?.trim() &&
+    document.length === maxLength &&
+    documentRegex.test(document) &&
     !!customer.phone?.trim() &&
     !!customer.email?.trim() &&
-    !!customer.address?.trim() &&
-    customer?.code.length === maxLength
+    !!customer.address?.trim()
   );
+}
+
+export function formatCustomerDocument(value: string): string {
+  const digits = value.replace(/\D/g, "");
+
+  if (digits.length === 11) return formatCPF(digits).formatted;
+  if (digits.length === 14) return formatCNPJ(digits).formatted;
+
+  return value;
 }
 
 export function maskPhone(value: string): string {
@@ -40,12 +54,10 @@ export function maskPhone(value: string): string {
   }
 
   if (number.startsWith("9")) {
-    return `(${ddd}) ${number.slice(0, 5)}${
-      number.length > 5 ? `-${number.slice(5, 9)}` : ""
-    }`;
+    return `(${ddd}) ${number.slice(0, 5)}${number.length > 5 ? `-${number.slice(5, 9)}` : ""
+      }`;
   }
 
-  return `(${ddd}) ${number.slice(0, 4)}${
-    number.length > 4 ? `-${number.slice(4, 8)}` : ""
-  }`;
+  return `(${ddd}) ${number.slice(0, 4)}${number.length > 4 ? `-${number.slice(4, 8)}` : ""
+    }`;
 }
