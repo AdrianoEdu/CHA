@@ -37,6 +37,7 @@ export class ConfigSystemController {
   async createBackup() {
     try {
       const backup = await this.configSystemService.createBackup();
+      await this.configSystemService.updateLastBackupAt();
       const fileName = `backup-${new Date()
         .toISOString()
         .replace(/[:.]/g, "-")}.json`;

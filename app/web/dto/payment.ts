@@ -6,7 +6,7 @@
 import { GetCustomerDto } from "./customer.dto";
 import { EmployeeDto } from "./employee.dto";
 import { GetFinancialCategoryDto } from "./financial.dto";
-import { PaginationDto } from "./pagination.dto";
+import { DateRangeFilter, PaginationDto } from "./pagination.dto";
 import { GetRecurringPaymentDto } from "./recurring-payment";
 
 export type CreatePaymentDto = {
@@ -49,11 +49,14 @@ export type RemoverPaymentDto = {
   id: string;
 };
 
-export type PaymentWhere = Omit<Partial<GetPaymentDto>, "createdAt"> & {
-  createdAt?: {
-    gte?: Date;
-    lt?: Date;
-  };
+export type PaymentWhere = Omit<
+  Partial<GetPaymentDto>,
+  "createdAt" | "paidAt" | "employee"
+> & {
+  createdAt?: DateRangeFilter;
+  paidAt?: DateRangeFilter & { not?: null };
+  employeeId?: string;
+  financialCategoryId?: string;
 };
 
 export type PaymentParams = PaginationDto<PaymentWhere, any, any, any>;

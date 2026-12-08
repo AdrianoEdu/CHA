@@ -4,7 +4,7 @@
 // All rights reserved.
 
 import { GetFinancialEntryDto } from "./general.dto";
-import { PaginationDto } from "./pagination.dto";
+import { DateRangeFilter, PaginationDto } from "./pagination.dto";
 import { CreateReceivedCheckDTO } from "./receive-check.dto";
 
 export type CreateCashBookDto = {
@@ -23,7 +23,15 @@ export type UpdateCashBookDto = Partial<CreateCashBookDto> & {
   id: string;
 };
 
-export type CashBookWhere = Partial<GetFinancialEntryDto>;
+export type CashBookWhere = Omit<
+  Partial<GetFinancialEntryDto>,
+  "createdAt" | "account" | "customer" | "financialCategory"
+> & {
+  createdAt?: DateRangeFilter;
+  accountId?: string;
+  customerId?: string;
+  financialCategoryId?: string;
+};
 
 export type CashBookParams = PaginationDto<CashBookWhere, any, any, any>;
 

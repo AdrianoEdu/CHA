@@ -6,7 +6,7 @@
 import { ReceivedCheckStatus } from "../constants/enum";
 import { GetBankDto } from "./bank.dto";
 import { GetCustomerDto } from "./customer.dto";
-import { PaginationDto } from "./pagination.dto";
+import { DateRangeFilter, PaginationDto } from "./pagination.dto";
 
 export type ReceivedCheckDTO = {
   id: string;
@@ -52,8 +52,11 @@ export type RemoveReceivedCheckDto = {
 
 export type ReceivedCheckWhere = Omit<
   Partial<ReceivedCheckDTO>,
-  "bank" | "customer"
+  "bank" | "customer" | "createdAt"
 > & {
+  createdAt?: DateRangeFilter;
+  bankId?: string;
+  customerId?: string;
   OR?: Array<{ checkNumber: number }>;
 };
 

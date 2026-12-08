@@ -8,9 +8,9 @@ import { TokenExpirationUnit } from "../constants/enum";
 export type SystemConfigDto = {
   id?: string;
   enabled: boolean;
-  runAtHour?: number;
+  runAtHour?: number | null;
   lastBackupAt?: string;
-  intervalHours?: number;
+  intervalHours?: number | null;
   tokenExpirationValue: number;
   tokenExpirationUnit: TokenExpirationUnit;
 };

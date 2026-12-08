@@ -23,6 +23,7 @@ import { SCREEN_I18N_EMPLOYEE_SCREEN } from "./screen/EmployeeScreen";
 import { SCREEN_I18N_EMPLOYEE_REGISTER } from "./screen/EmployeeRegister";
 import { SCREEN_I18N_CASH_BOOK } from "./screen/CashBook";
 import { SCREEN_I18N_EMPLOYEE_COMPLEMENTARY } from "./screen/EmployeeComplementary";
+import { SCREEN_I18N_REPORTS } from "./screen/Reports";
 
 export const PtBr = {
   Components: {
@@ -110,6 +111,7 @@ export const PtBr = {
     EmployeeRegister: { ...SCREEN_I18N_EMPLOYEE_REGISTER },
     CashBook: { ...SCREEN_I18N_CASH_BOOK },
     EmployeeComplementary: { ...SCREEN_I18N_EMPLOYEE_COMPLEMENTARY },
+    Reports: { ...SCREEN_I18N_REPORTS },
   },
   ENUM_I18N: { ...ENUM_I18N },
   REGEX_i18N: { ...REGEX_i18N },

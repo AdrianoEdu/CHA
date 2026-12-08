@@ -167,6 +167,13 @@ export default function SideBar() {
           onToggle={() => toggleMenu("report")}
         >
           <Link
+            href="/web/view/home/report/bank-statement"
+            className="px-8 py-3 hover:bg-gray-700 transition"
+          >
+            {SidebarKey.bankStatement}
+          </Link>
+
+          <Link
             href="/web/view/home/report/cash-book"
             className="px-8 py-3 hover:bg-gray-700 transition"
           >

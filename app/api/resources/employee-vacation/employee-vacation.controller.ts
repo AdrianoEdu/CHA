@@ -27,6 +27,10 @@ class EmployeeVacationController {
   async get(id: string): Promise<GetEmployeeVacation> {
     return this.employeeVacationService.get(id);
   }
+
+  async getPeriods(id: string) {
+    return this.employeeVacationService.getPeriods(id);
+  }
 }
 
 export const employeeVacationControler = new EmployeeVacationController();

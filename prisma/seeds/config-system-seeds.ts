@@ -17,7 +17,7 @@ export async function seedSystemConfig(prisma: PrismaClient) {
     data: {
       enabled: false,
       intervalHours: 2,
-      runAtHour: 0,
+      runAtHour: null,
       tokenExpirationValue: 2,
       tokenExpirationUnit: TokenExpirationUnit.HOURS,
     },

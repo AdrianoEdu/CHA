@@ -14,3 +14,8 @@ export type PaginationDto<WHERE, SELECT, INCLUDE, ORDERBY> = {
   orderBy?: ORDERBY;
   lastSynced?: string;
 };
+
+export type DateRangeFilter = {
+  gte?: Date;
+  lt?: Date;
+};

@@ -3,14 +3,94 @@
 // Developed by Adriano Trentin Jr.
 // All rights reserved.
 
+import { mkdir, writeFile } from "node:fs/promises";
+import { homedir } from "node:os";
+import path from "node:path";
 import { SystemConfigDto } from "../../dto/ConfigSystem/ConfigSystem";
 import { databaseService } from "../../providers/database/DatabaseService";
+
+function getScheduledBackupDirectory(): string {
+  const configuredDirectory = process.env.CHA_BACKUP_DIR?.trim();
+  if (configuredDirectory) return path.resolve(configuredDirectory);
+
+  if (process.platform === "win32") {
+    const appData =
+      process.env.APPDATA ?? path.join(homedir(), "AppData", "Roaming");
+    return path.join(appData, "Contabilidade", "backups");
+  }
+
+  if (process.platform === "darwin") {
+    return path.join(
+      homedir(),
+      "Library",
+      "Application Support",
+      "Contabilidade",
+      "backups",
+    );
+  }
+
+  const dataDirectory =
+    process.env.XDG_DATA_HOME?.trim() ||
+    path.join(homedir(), ".local", "share");
+  return path.join(dataDirectory, "contabilidade", "backups");
+}
 
 class ConfigSystemService {
   private databaseService = databaseService;
 
   async findAll(): Promise<SystemConfigDto[]> {
     return await this.databaseService.systemConfig.findMany();
+  }
+
+  async getBackupSchedule() {
+    return this.databaseService.systemConfig.findFirst({
+      select: {
+        id: true,
+        enabled: true,
+        intervalHours: true,
+        runAtHour: true,
+        lastBackupAt: true,
+      },
+    });
+  }
+
+  async updateLastBackupAt(lastBackupAt = new Date()): Promise<void> {
+    const config = await this.getBackupSchedule();
+
+    if (!config) {
+      throw new Error("Configuração do sistema não encontrada.");
+    }
+
+    await this.databaseService.systemConfig.update({
+      where: { id: config.id },
+      data: { lastBackupAt },
+    });
+  }
+
+  async createScheduledBackup(): Promise<{
+    backupPath: string;
+    createdAt: Date;
+  }> {
+    const config = await this.getBackupSchedule();
+
+    if (!config) {
+      throw new Error("Configuração do sistema não encontrada.");
+    }
+
+    const createdAt = new Date();
+    const backup = await this.createBackup();
+    const directory = getScheduledBackupDirectory();
+    const fileName = `backup-${createdAt.toISOString().replace(/[:.]/g, "-")}.json`;
+    const backupPath = path.join(directory, fileName);
+
+    await mkdir(directory, { recursive: true });
+    await writeFile(backupPath, backup, { flag: "wx" });
+    await this.databaseService.systemConfig.update({
+      where: { id: config.id },
+      data: { lastBackupAt: createdAt },
+    });
+
+    return { backupPath, createdAt };
   }
 
   async update(data: SystemConfigDto) {

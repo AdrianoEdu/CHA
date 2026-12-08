@@ -6,7 +6,7 @@
 import { GetAccountDto } from "./account.dto";
 import { GetCustomerDto } from "./customer.dto";
 import { GetFinancialCategoryDto } from "./financial.dto";
-import { PaginationDto } from "./pagination.dto";
+import { DateRangeFilter, PaginationDto } from "./pagination.dto";
 
 export type CreateBankStatementDto = {
   value: number;
@@ -34,7 +34,15 @@ export type GetBankStatementDto = {
   financialCategory: GetFinancialCategoryDto;
 };
 
-export type BankStatementWhere = Partial<GetBankStatementDto>;
+export type BankStatementWhere = Omit<
+  Partial<GetBankStatementDto>,
+  "createdAt" | "account" | "customer" | "financialCategory"
+> & {
+  createdAt?: DateRangeFilter;
+  accountId?: string;
+  customerId?: string;
+  financialCategoryId?: string;
+};
 
 export type BankStatementParams = PaginationDto<
   BankStatementWhere,

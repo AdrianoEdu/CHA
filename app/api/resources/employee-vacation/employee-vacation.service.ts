@@ -108,6 +108,15 @@ class EmployeeVacationService {
       periods: this.deserializePeriods(result.periods),
     };
   }
+
+  async getPeriods(id: string): Promise<PeriodEmployeeVacation[]> {
+    const result = await this.databaseService.employeeVacation.findFirst({
+      where: { employeeId: id },
+      select: { periods: true },
+    });
+
+    return this.deserializePeriods(result?.periods);
+  }
 }
 
 export const employeeVacationService = new EmployeeVacationService();

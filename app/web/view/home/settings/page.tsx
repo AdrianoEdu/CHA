@@ -112,9 +112,16 @@ export default function SystemConfigPage() {
         const [systemConfig] = await configSystemService.get();
 
         if (systemConfig) {
+          const intervalHours = systemConfig.intervalHours ?? null;
+
           setConfig((prev) => ({
             ...prev,
             ...systemConfig,
+            intervalHours,
+            runAtHour:
+              intervalHours != null
+                ? null
+                : systemConfig.runAtHour ?? null,
             tokenExpirationValue: systemConfig.tokenExpirationValue ?? 2,
             tokenExpirationUnit: systemConfig.tokenExpirationUnit ?? "HOURS",
           }));
@@ -244,7 +251,7 @@ export default function SystemConfigPage() {
 
     try {
       const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
-      const suggestedName = `backup-${timestamp}.dump`;
+      const suggestedName = `backup-${timestamp}.json`;
       const pickerWindow = window as Window & {
         showSaveFilePicker?: (options: {
           suggestedName: string;
@@ -260,9 +267,9 @@ export default function SystemConfigPage() {
           suggestedName,
           types: [
             {
-              description: "Backup PostgreSQL",
+              description: "Backup Contabilidade",
               accept: {
-                "application/octet-stream": [".dump"],
+                "application/json": [".json"],
               },
             },
           ],
@@ -394,7 +401,7 @@ export default function SystemConfigPage() {
               disabled={!config.enabled || config.runAtHour != null}
               onValueChange={(value) => {
                 if (value === "") {
-                  updateConfig({ intervalHours: undefined });
+                  updateConfig({ intervalHours: null });
                   return;
                 }
 
@@ -402,8 +409,8 @@ export default function SystemConfigPage() {
 
                 if (result.valid) {
                   updateConfig({
-                    intervalHours: result.value,
-                    runAtHour: undefined,
+                    intervalHours: result.value ?? null,
+                    runAtHour: null,
                   });
                 }
               }}
@@ -429,7 +436,7 @@ export default function SystemConfigPage() {
               disabled={!config.enabled || config.intervalHours != null}
               onValueChange={(value) => {
                 if (value === "") {
-                  updateConfig({ runAtHour: undefined });
+                  updateConfig({ runAtHour: null });
                   return;
                 }
 
@@ -437,8 +444,8 @@ export default function SystemConfigPage() {
 
                 if (result.valid) {
                   updateConfig({
-                    runAtHour: result.value,
-                    intervalHours: undefined,
+                    runAtHour: result.value ?? null,
+                    intervalHours: null,
                   });
                 }
               }}

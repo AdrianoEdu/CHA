@@ -4,7 +4,7 @@
 // All rights reserved.
 
 import { ActionDto } from "./auth.dto";
-import { PaginationDto } from "./pagination.dto";
+import { DateRangeFilter, PaginationDto } from "./pagination.dto";
 
 export interface CreateEmployeeAdvanceDto {
   amount: number;
@@ -32,8 +32,9 @@ export interface SendEmployeeAdvanceDto
 
 export type EmployeeAdvanceWhere = Omit<
   Partial<GetAllEmployeeAdvanceDto>,
-  "reasonName"
+  "reasonName" | "createdAt"
 > & {
+  createdAt?: DateRangeFilter;
   employeeId?: string;
   OR?: Array<{ amount: number }>;
 };

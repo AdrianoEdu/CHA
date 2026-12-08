@@ -54,6 +54,7 @@ export const SCREEN_I18N_UI = {
     payments: "Contas a pagar",
     reports: "Relatórios",
     employee: "Funcionário",
+    bankStatement: "Extrato bancário",
     list: "Listagem",
     registration: "Cadastro",
     scheduledPayments: "Contas programadas",

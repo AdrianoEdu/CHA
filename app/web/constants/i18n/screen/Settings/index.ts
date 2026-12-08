@@ -31,7 +31,8 @@ export const SCREEN_I18N_SETTINGS = {
   title: "Configurações do sistema",
   description: "Gerencie os backups e a segurança de acesso ao sistema.",
   automaticBackup: "Backup automático",
-  automaticBackupDescription: "Configure a execução e a frequência dos backups.",
+  automaticBackupDescription:
+    "Configure a execução e a frequência dos backups. Os arquivos automáticos são salvos na pasta local de dados do aplicativo.",
   active: "Ativo",
   executionInterval: "Intervalo de execução",
   repeatEveryHours: "Repetir a cada (horas)",

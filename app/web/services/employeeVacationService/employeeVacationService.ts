@@ -6,6 +6,7 @@
 import {
   CreateEmployeeVacation,
   GetEmployeeVacation,
+  PeriodEmployeeVacation,
   ResponseGetEmployeeVacation,
   UpdateEmplyeeVacation,
 } from "../../dto/emplpoyee-vacation-dto";
@@ -27,6 +28,13 @@ class EmployeeVacationService {
       ResponseGetEmployeeVacation,
       GetEmployeeVacation
     >(this.url, { id });
+  }
+
+  getPeriods({ id }: ResponseGetEmployeeVacation) {
+    return requestService.getByFilters<
+      { id: string; periodsOnly: string },
+      PeriodEmployeeVacation[]
+    >(this.url, { id, periodsOnly: "true" });
   }
 
   patch(data: UpdateEmplyeeVacation) {

@@ -86,6 +86,11 @@ export async function GET(req: Request) {
       );
     }
 
+    if (searchParams.get("periodsOnly") === "true") {
+      const periods = await employeeVacationControler.getPeriods(id);
+      return Response.json(periods);
+    }
+
     const result = await employeeVacationControler.get(id);
 
     console.log("[EMPLOYEE VACATION] Resultado:", result);
