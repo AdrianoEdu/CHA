@@ -52,7 +52,11 @@ const getColumns = ({
       label: PaymentKey.columns.status,
       render(row) {
         const isPaid = Boolean(row.paidAt);
-        const isOverdue = !isPaid && new Date().getTime() > row.dueDate.getTime();
+        const dueDateTime = new Date(row.dueDate).getTime();
+        const isOverdue =
+          !isPaid &&
+          Number.isFinite(dueDateTime) &&
+          Date.now() > dueDateTime;
 
         const colorStatus = isPaid
           ? "bg-green-100 text-green-800"
@@ -146,10 +150,10 @@ export default function PaymentList() {
         id: item.id ?? "",
         amount: item.amount,
         name: item.name ?? "",
-        dueDate: item.dueDate,
+        dueDate: new Date(item.dueDate),
         createdAt: item.createdAt,
         updatedAt: item.updatedAt,
-        paidAt: item.paidAt ?? undefined,
+        paidAt: item.paidAt ? new Date(item.paidAt) : undefined,
         employeeId: item.employee?.id ?? undefined,
         customerId: item.customer?.id ?? undefined,
         financialCategoryId: item.financialCategory.id,
@@ -222,7 +226,6 @@ export default function PaymentList() {
       take: takePayment,
       where: {
         createdAt: {
-          // @ts-ignore
           gte: startDate,
           lt: endDate,
         },
@@ -248,7 +251,6 @@ export default function PaymentList() {
       take: takePayment,
       where: {
         createdAt: {
-          // @ts-ignore
           gte: startDate,
           lt: endDate,
         },

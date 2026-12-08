@@ -10,7 +10,7 @@ import { employeeVacationControler } from "../resources/employee-vacation/employ
 
 export async function POST(req: Request) {
   try {
-    authGuard(req);
+    await authGuard(req);
 
     const body = await req.json();
     const payload = body?.payload;
@@ -40,7 +40,7 @@ export async function POST(req: Request) {
 
 export async function PATCH(req: Request) {
   try {
-    authGuard(req);
+    await authGuard(req);
 
     const body = await req.json();
     const payload = body?.payload;
@@ -72,7 +72,7 @@ export async function GET(req: Request) {
   try {
     console.log("[EMPLOYEE VACATION] GET chamado:", req.url);
 
-    authGuard(req);
+    await authGuard(req);
 
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");

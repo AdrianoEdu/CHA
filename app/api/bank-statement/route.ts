@@ -10,7 +10,7 @@ import { bankStatementConttroller } from "../resources/bank-statement/bank-state
 
 export async function GET(req: Request) {
   try {
-    authGuard(req);
+    await authGuard(req);
 
     const result = await bankStatementConttroller.findAll(req);
 
@@ -34,7 +34,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
-    authGuard(req);
+    await authGuard(req);
 
     const formData = await req.formData();
 
@@ -76,7 +76,7 @@ export async function POST(req: Request) {
 
 export async function PUT(req: Request) {
   try {
-    authGuard(req);
+    await authGuard(req);
 
     const formData = await req.formData();
 

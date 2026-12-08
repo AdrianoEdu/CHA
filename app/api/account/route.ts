@@ -10,12 +10,16 @@ import { accountController } from "../resources/account/account.controller";
 
 export async function GET(req: Request) {
   try {
-    authGuard(req);
+    await authGuard(req);
 
     let result = await accountController.findAll(req);
 
     return new Response(JSON.stringify(result), { status: 200 });
   } catch (error) {
+    if (error instanceof HttpException) {
+      return Response.json({ error: error.message }, { status: error.statusCode });
+    }
+
     return new Response(JSON.stringify({ error: "Erro interno" }), {
       status: 500,
     });
@@ -24,7 +28,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
-    authGuard(req);
+    await authGuard(req);
 
     const body = await req.json();
 
@@ -50,7 +54,7 @@ export async function POST(req: Request) {
 
 export async function PUT(req: Request) {
   try {
-    authGuard(req);
+    await authGuard(req);
 
     const body = await req.json();
     const payload = body?.payload;
@@ -74,7 +78,7 @@ export async function PUT(req: Request) {
 
 export async function DELETE(req: Request) {
   try {
-    authGuard(req);
+    await authGuard(req);
 
     const body = await req.json();
 

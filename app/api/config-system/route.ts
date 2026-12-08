@@ -10,7 +10,7 @@ import { configSystemController } from "../resources/config-system/config-system
 
 export async function GET(req: Request) {
   try {
-    authGuard(req);
+    await authGuard(req);
 
     const result = await configSystemController.findAll();
 
@@ -29,7 +29,7 @@ export async function GET(req: Request) {
 
 export async function PUT(req: Request) {
   try {
-    authGuard(req);
+    await authGuard(req);
 
     const body = await req.json();
     const payload = body?.payload;
@@ -53,7 +53,7 @@ export async function PUT(req: Request) {
 
 export async function POST(req: Request) {
   try {
-    authGuard(req);
+    await authGuard(req);
 
     return await configSystemController.createBackup();
   } catch (error: unknown) {
@@ -72,7 +72,7 @@ export async function POST(req: Request) {
 
 export async function PATCH(req: Request) {
   try {
-    authGuard(req);
+    await authGuard(req);
 
     const formData = await req.formData();
     const payload = formData.get("payload");

@@ -5,7 +5,7 @@ import { cashBookController } from "../resources/cash-book/cash-book.controller"
 
 export async function POST(req: Request) {
   try {
-    authGuard(req);
+    await authGuard(req);
 
     const formData = await req.formData();
 
@@ -47,7 +47,7 @@ export async function POST(req: Request) {
 
 export async function PUT(req: Request) {
   try {
-    authGuard(req);
+    await authGuard(req);
 
     const formData = await req.formData();
 
@@ -87,12 +87,16 @@ export async function PUT(req: Request) {
 
 export async function GET(req: Request) {
   try {
-    authGuard(req);
+    await authGuard(req);
 
     const result = await cashBookController.findAll(req);
 
     return new Response(JSON.stringify(result), { status: 200 });
   } catch (error) {
+    if (error instanceof HttpException) {
+      return Response.json({ error: error.message }, { status: error.statusCode });
+    }
+
     return new Response(JSON.stringify({ error: "Erro interno" }), {
       status: 500,
     });

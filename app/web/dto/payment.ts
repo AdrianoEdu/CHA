@@ -28,11 +28,11 @@ export type UpdatePaymentDto = Partial<CreatePaymentDto> & {
 export type GetPaymentDto = {
   id: string;
   name: string;
-  dueDate: Date;
+  dueDate: string;
   amount: number;
-  createdAt: Date;
-  updatedAt: Date;
-  paidAt: Date | null;
+  createdAt: string;
+  updatedAt: string;
+  paidAt: string | null;
 
   employee?: EmployeeDto;
   customer?: GetCustomerDto;
@@ -49,6 +49,11 @@ export type RemoverPaymentDto = {
   id: string;
 };
 
-export type PaymentWhere = Partial<GetPaymentDto>;
+export type PaymentWhere = Omit<Partial<GetPaymentDto>, "createdAt"> & {
+  createdAt?: {
+    gte?: Date;
+    lt?: Date;
+  };
+};
 
 export type PaymentParams = PaginationDto<PaymentWhere, any, any, any>;

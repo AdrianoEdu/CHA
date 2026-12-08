@@ -18,8 +18,21 @@ class PaymentService {
   private databaseService = databaseService;
 
   async create(data: CreatePaymentDto): Promise<void> {
-    await this.databaseService.payment.create({
-      data,
+    await this.databaseService.$transaction(async (transaction) => {
+      await transaction.payment.create({
+        data,
+      });
+
+      if (data.employeeId && data.paidAt) {
+        await transaction.employeeAdvance.create({
+          data: {
+            amount: data.amount,
+            createdAt: data.paidAt,
+            employeeId: data.employeeId,
+            financialCategoryId: data.financialCategoryId,
+          },
+        });
+      }
     });
   }
 
@@ -59,6 +72,8 @@ class PaymentService {
       ...baseQuery,
       include: {
         ...params.include,
+        employee: true,
+        recurringPayment: true,
         financialCategory: true,
       },
     });
